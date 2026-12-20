@@ -77,6 +77,40 @@
     return A.map(function (a) { var t = norm(a.t); var irrelevante = /padr(o|õ)es anal(i|í)ticos|importa(c|ç)(a|ã)o e a exporta/i.test(a.t);
       return { a: a, hit: !irrelevante && chaves.some(function (k) { return (' ' + t + ' ').indexOf(' ' + k + ' ') >= 0; }) }; });
   }
+
+  /* Enquadramento pelos adendos: a apresentação (dose e forma) pode mudar o receituário. */
+  var COMPANHEIROS = /paracetamol|acido acetilsalicilico|diclofenaco|ibuprofeno|dipirona|cafeina|carisoprodol|naproxeno|cetoprofeno/;
+  function dosesMg(apres) {
+    var a = (apres || '').toUpperCase().replace(/,/g, '.'), v = [], m, re = /(\d+(?:\.\d+)?)\s*(MG|MCG|G)\b(\s*\/\s*(ML|G|H|DOSE|GOTA)\b)?/g, porVol = false;
+    while ((m = re.exec(a))) { var x = parseFloat(m[1]); if (m[2] === 'MCG') x /= 1000; if (m[2] === 'G') x *= 1000; if (m[3]) porVol = true; v.push(x); }
+    var vol = /\/\s*ML\b/.test(a) && /\b(AMP|FA|SER|SERINGA)\b/.test(a) && /X\s*(\d+(?:\.\d+)?)\s*ML\b/.exec(a);
+    if (vol && !/%/.test(a)) { var ml = parseFloat(vol[1]); return { v: v.map(function (x) { return x * ml; }), porVol: false, ampola: true }; }
+    return { v: v, porVol: porVol || /%/.test(a) };
+  }
+  function enquadrar(s, prod, apres) {
+    var base = RG.regra(s.l, s.k), out = { reg: base, ad: null, estado: 'base', motivo: '' };
+    var cands = RG.adendos.filter(function (a) { return a.l === s.l && (a.s[0] === '*' || a.s.some(function (k) { return s.k.indexOf(k) >= 0; })); });
+    var temThc = prod && LS.subs.some(function (x, ix) { return prod.i.indexOf(ix) >= 0 && x.k.indexOf('thc') >= 0; });
+    if (temThc && (s.k.indexOf('thc') >= 0 || s.k.indexOf('canabidiol') >= 0)) return { reg: RG.regra('A3'), ad: { l: 'A3', ad: '2' }, estado: 'aplica', motivo: 'Medicamento registrado na Anvisa com derivados de Cannabis (até 30 mg/mL de THC e 30 mg/mL de CBD): segue os controles da Lista A3, com Notificação de Receita "A" (Lista A3, adendo 2; Lista F2, adendo 6).' };
+    for (var j = 0; j < cands.length; j++) {
+      var a = cands[j], alvo = RG.porChave(a.vira), txt = 'Lista ' + a.l + ', adendo ' + a.ad + ': ' + a.cond + '.';
+      if (a.sempre) return { reg: alvo, ad: a, estado: 'aplica', motivo: txt };
+      if (a.manual || !apres) { out = { reg: base, alt: alvo, ad: a, estado: 'depende', motivo: txt }; continue; }
+      if (a.formas && !a.formas.test(apres)) continue;
+      if (!a.mg) return { reg: alvo, ad: a, estado: 'aplica', motivo: txt + ' Apresentação lida: ' + apres + '.' };
+      var d = dosesMg(apres);
+      if (!d.v.length || d.porVol) { out = { reg: base, alt: alvo, ad: a, estado: 'depende', motivo: txt + ' A apresentação lida (' + apres + ') é em concentração: confira a quantidade por unidade posológica.' }; continue; }
+      var max = Math.max.apply(null, d.v), min = Math.min.apply(null, d.v);
+      var companheiro = prod && COMPANHEIROS.test(norm(prod.s));
+      if (max <= a.mg || (d.v.length > 1 && min <= a.mg && companheiro)) return { reg: alvo, ad: a, estado: 'aplica', motivo: txt + ' Apresentação lida: ' + apres + (d.v.length > 1 ? '. Na associação, confira na embalagem a dose da substância controlada.' : '.') };
+      if (min > a.mg) { out = { reg: base, ad: a, estado: 'acima', motivo: 'A dose da apresentação lida (' + apres + ') passa do limite do adendo ' + a.ad + ' da Lista ' + a.l + ' (' + a.cond + '). Vale o receituário da lista.' }; continue; }
+      out = { reg: base, alt: alvo, ad: a, estado: 'depende', motivo: txt + ' Confira a dose da substância controlada na apresentação lida (' + apres + ').' };
+    }
+    return out;
+  }
+  window.SOS_ENQ = { enquadrar: enquadrar, dosesMg: dosesMg };
+  var PESO = { proibido: 9, NRA: 8, NRT: 7, NRC3: 7, NRB2: 6, NRB: 5, NRE: 5, RCE: 3, RS: 1 };
+  function peso(reg) { return reg.proibido ? 9 : (PESO[reg.sigla] || 0); }
   function linha(dl, rot, val) { if (!val) return; dl.appendChild(el('dt', null, rot)); dl.appendChild(el('dd', null, val)); }
   var ICONE_CAT = { 'Genérico': 'generico_icon', 'Novo': 'new_icon', 'Similar': 'similar_icon', 'Biológico': 'bio_icon', 'Específico': 'espe_icon' };
   function iconeCat(c) { var f = ICONE_CAT[c]; if (!f) return null; var i = el('img'); i.src = 'assets/img/' + f + '.png'; i.alt = c; i.title = c; return i; }
@@ -96,9 +130,12 @@
       ph.appendChild(pt); pc.b.appendChild(ph); r.appendChild(pc.c);
     }
     ids.forEach(function (i) {
-      var s = LS.subs[i], reg = RG.regra(s.l);
-      var ads = adendosDa(s.l, s), rel = ads.filter(function (x) { return x.hit; });
-      var k = card(reg.proibido ? '#303030' : (reg.retem ? reg.cor : '#f1f2f4'), reg.proibido ? 'receituario_alerta' : (rel.length ? 'receituario_alerta' : (reg.retem ? 'receituario_obrigatorio' : 'receituario_outros')));
+      var s = LS.subs[i], enq = enquadrar(s, prod, apres), reg = enq.reg;
+      var ads = adendosDa(s.l, s), tratados = RG.adendos.filter(function (a) { return a.l === s.l; }).map(function (a) { return a.ad; });
+      var rel = ads.filter(function (x) { return x.hit && tratados.indexOf(x.a.n) < 0 && !RG.avisos.some(function (v) { return v.l === s.l && v.ad === x.a.n; }); });
+      var avisos = RG.avisos.filter(function (v) { return v.l === s.l && v.s.some(function (k) { return s.k.indexOf(k) >= 0; }); });
+      var k = card(reg.proibido ? '#303030' : (reg.retem ? reg.cor : '#f1f2f4'), reg.proibido ? 'receituario_alerta' : ((rel.length || enq.estado === 'depende') ? 'receituario_alerta' : (reg.retem ? 'receituario_obrigatorio' : 'receituario_outros')));
+      k.c.dataset.sigla = reg.sigla || 'X'; k.c.dataset.estado = enq.estado;
       if (reg.cor === '#ffffff') k.c.querySelector('.stripe').style.background = '#e9ebee';
       var bloco = k.b, h = el('header', 'subst-hd');
       h.appendChild(el('span', 'chip grande l-' + s.l.charAt(0), 'Lista ' + s.l));
@@ -108,13 +145,21 @@
         var pb = el('div', 'proibido'); pb.appendChild(el('strong', null, reg.tipo)); pb.appendChild(el('p', null, reg.proibido)); bloco.appendChild(pb);
       } else {
         var rc = el('div', 'receita'), sw = el('span', 'swatch'); sw.style.background = reg.cor; rc.appendChild(sw);
-        var rt = el('div'); rt.appendChild(el('p', 'kicker', reg.retem ? 'Receituário exigido · retido na farmácia' : 'Receituário exigido'));
+        var rt = el('div'); rt.appendChild(el('p', 'kicker', (reg.retem ? 'Receituário exigido · retido na farmácia' : 'Receituário exigido') + (enq.estado === 'aplica' ? ' · por adendo' : '')));
         rt.appendChild(el('h3', null, reg.tipo)); rt.appendChild(el('p', 'muted', 'Cor: ' + reg.corNome)); rc.appendChild(rt); bloco.appendChild(rc);
         var dl = el('dl', 'regras');
         linha(dl, 'Validade', reg.validade); linha(dl, 'Onde vale', reg.abrangencia); linha(dl, 'Quantidade máxima', reg.quantidade); linha(dl, 'Substâncias por receita', reg.substancias);
         bloco.appendChild(dl);
         (reg.extras || []).forEach(function (t) { bloco.appendChild(el('p', 'extra', t)); });
       }
+      if (enq.estado === 'aplica' || enq.estado === 'acima') { var ea = el('div', 'enq ' + enq.estado); ea.appendChild(el('strong', null, enq.estado === 'aplica' ? 'Enquadramento pela apresentação' : 'Fora do adendo')); ea.appendChild(el('p', null, enq.motivo)); bloco.insertBefore(ea, bloco.querySelector('.receita')); }
+      if (enq.estado === 'depende') {
+        var ed = el('div', 'alerta'); ed.appendChild(el('strong', null, 'O receituário depende da apresentação'));
+        ed.appendChild(el('p', null, enq.motivo));
+        ed.appendChild(el('p', null, 'Dentro dessa condição: ' + enq.alt.tipo + '. Fora dela: ' + reg.tipo + ' (o que está acima). Leia o código de barras ou confira a rotulagem: o medicamento enquadrado no adendo traz "venda sob prescrição médica - só pode ser vendido com retenção da receita".'));
+        bloco.insertBefore(ed, bloco.querySelector('.receita'));
+      }
+      avisos.forEach(function (v) { bloco.appendChild(el('p', 'extra aviso', v.t)); });
       if (rel.length) {
         var av = el('div', 'alerta');
         av.appendChild(el('strong', null, 'Atenção: ' + (rel.length === 1 ? 'há um adendo' : 'há adendos') + ' da Lista ' + s.l + ' que cita' + (rel.length === 1 ? '' : 'm') + ' esta substância e pode' + (rel.length === 1 ? '' : 'm') + ' mudar o receituário conforme a concentração ou a forma farmacêutica.' + (apres ? ' Compare com a apresentação lida: ' + apres + '.' : '')));
@@ -142,6 +187,12 @@
       bloco.appendChild(el('p', 'base', 'Base legal: ' + reg.base + '. Listas: ' + LS.fonte.norma + '.'));
       r.appendChild(k.c);
     });
+    if (prod && ids.length > 1) {
+      var piores = ids.map(function (i) { return enquadrar(LS.subs[i], prod, apres).reg; }).sort(function (a, b) { return peso(b) - peso(a); });
+      var resumo = el('p', 'resumo'); resumo.appendChild(el('strong', null, 'Para este medicamento: ')); resumo.appendChild(document.createTextNode(piores[0].tipo + ' (vale a exigência mais restritiva entre as substâncias).'));
+      r.firstChild.querySelector('.card-body').appendChild(resumo);
+    }
+    if (window.SOS_MISSAO) window.SOS_MISSAO.iniciar(r);
     r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 
@@ -204,7 +255,7 @@
     var tb = el('tbody'), cont = {};
     LS.subs.forEach(function (s) { cont[s.l] = (cont[s.l] || 0) + 1; });
     Object.keys(LS.listas).forEach(function (l) {
-      var rg = RG.regra(l), row = el('tr');
+      var rg = RG.regra(l, []), row = el('tr');
       var c = el('td'); c.appendChild(el('span', 'chip l-' + l.charAt(0), l)); row.appendChild(c);
       row.appendChild(el('td', null, RG.nomes[l] || '')); row.appendChild(el('td', null, rg.tipo)); row.appendChild(el('td', 'num', String(cont[l] || 0)));
       tb.appendChild(row);
@@ -225,7 +276,7 @@
   var m = /^#([sp])=(.+)$/.exec(location.hash);
   if (m) {
     var alvo = norm(decodeURIComponent(m[2]));
-    var x = idx.filter(function (y) { return y.tipo === m[1] && norm(y.txt) === alvo; })[0];
+    var x = idx.filter(function (y) { return y.tipo === m[1] && norm(y.txt) === alvo; })[0] || idx.filter(function (y) { return y.tipo === m[1] && y.k.split(' | ').indexOf(alvo) >= 0; })[0];
     if (x) { q.value = x.txt; if (x.tipo === 's') mostrarSubst([x.i], null); else mostrarSubst(PR.p[x.i].i, PR.p[x.i]); }
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

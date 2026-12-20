@@ -58,7 +58,7 @@ def main():
     check('medicamentos registrados carregados', len(P['p']) > 500)
     E = js_json('assets/js/ean.js')
     check('códigos de barras carregados', len(E['e']) > 3000)
-    textos = ler('index.html') + ler('assets/js/app.js') + ler('assets/js/regras.js') + ler('README.md') + ler('NOTICE.md')
+    textos = ler('index.html') + ler('assets/js/app.js') + ler('assets/js/regras.js') + ler('assets/js/jogo.js') + ler('README.md') + ler('NOTICE.md')
     check('nenhum travessão (em dash)', '\u2014' not in textos)
     regras = ler('assets/js/regras.js')
     check('regras sem quantidades da pandemia (18 ampolas, 3 ou 6 meses para A e B)', '18 ampolas' not in regras)
@@ -82,13 +82,14 @@ def main():
         check('sugere substância ao digitar', 'Clonazepam' in pg.locator('#sug').inner_text())
         pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
         r = pg.locator('#res').inner_text()
-        check('clonazepam: Notificação B, 60 dias, só na UF', 'Notificação de Receita "B"' in r and '60 dias' in r and 'unidade federativa' in r)
+        check('clonazepam: Notificação B, 60 dias, todo o território nacional', 'Notificação de Receita "B"' in r and '60 dias' in r and 'Todo o território nacional' in r)
         check('mostra medicamentos registrados da substância', 'Medicamentos registrados com esta substância' in r)
         check('URL com link direto', pg.url.endswith('#s=Clonazepam'))
         pg.fill('#q', 'tramadol'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
         r = pg.locator('#res').inner_text()
-        check('tramadol: Notificação A e alerta do adendo de 100 mg', 'Notificação de Receita "A"' in r and '100 miligramas' in r)
+        check('tramadol sem apresentação: depende da apresentação (RCE até 100 mg; senão Notificação A)', 'depende da apresentação' in r and 'Receita de Controle Especial' in r and 'Notificação de Receita "A"' in r)
         check('adendo de padrões analíticos não entra no alerta', 'padrões analíticos' not in pg.locator('#res .alerta').first.inner_text())
+        check('missão de dispensação aparece no checklist', pg.locator('#res .missao').count() >= 1)
         pg.goto(base + '#p=Rivotril'); pg.reload(); pg.wait_for_timeout(200)
         check('busca por nome comercial (Rivotril) leva ao clonazepam', 'RIVOTRIL' in pg.locator('#res').inner_text().upper() and 'Lista B1' in pg.locator('#res').inner_text())
         pg.fill('#q', 'isotretinoina'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
@@ -106,7 +107,7 @@ def main():
         # Código de barras
         pg.goto(base + '#ean=7891317003104'); pg.reload(); pg.wait_for_timeout(600)
         r = pg.locator('#res').inner_text()
-        check('link por código de barras (Gésico) mostra apresentação e alerta do adendo', 'GÉSICO' in r.upper() and '50 MG' in r and '100 miligramas' in r)
+        check('Gésico 50 mg pelo código de barras: Receita de Controle Especial pelo adendo 3 da A2', 'GÉSICO' in r.upper() and '50 MG' in r and 'Receita de Controle Especial' in r and 'adendo 3' in r and 'Notificação de Receita "A"' not in r)
         pg.goto(base); pg.fill('#q', '7898581710417'); pg.keyboard.press('Enter'); pg.wait_for_timeout(600)
         check('código de barras digitado na busca (Rivotril)', 'RIVOTRIL' in pg.locator('#res').inner_text().upper() and 'Lista B1' in pg.locator('#res').inner_text())
         pg.fill('#q', '7890000000000'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)
@@ -115,6 +116,72 @@ def main():
         check('leitor abre e, sem câmera, orienta a digitar', pg.locator('#scanner').is_visible() and 'digite' in pg.locator('#scStatus').inner_text().lower())
         pg.fill('#scEan', '7891317003104'); pg.click('#scForm button'); pg.wait_for_timeout(500)
         check('código digitado no leitor fecha a janela e mostra o resultado', not pg.locator('#scanner').is_visible() and 'GÉSICO' in pg.locator('#res').inner_text().upper())
+
+        # Motor de enquadramento (adendos aplicados pela apresentação)
+        casos = pg.evaluate('''() => { const L = SOS_LISTAS, E = SOS_ENQ.enquadrar;
+          const s = k => L.subs.find(x => x.k.includes(k) && 'ABCF'.includes(x.l[0]));
+          const sig = (k, ap, comp) => { const x = s(k); return E(x, {p: 'teste', s: (comp || '') + ' ' + x.n.toLowerCase(), i: [L.subs.indexOf(x)]}, ap).reg.sigla; };
+          return {
+            tram50: sig('tramadol', '50 MG CAP'), tram200: sig('tramadol', '200 MG COM LIB PROL'), tramInj: sig('tramadol', '50 MG/ML SOL INJ CX 5 AMP X 2 ML'),
+            cod: sig('codeina', '500 MG + 30 MG COM', 'paracetamol'), oxi20: sig('oxicodona', '20 MG COM REV LIB PROL'), oxi80: sig('oxicodona', '80 MG COM REV LIB PROL'),
+            oxiLib: sig('oxicodona', '10 MG COM'), bup: sig('buprenorfina', '10 MCG/H ADES TRANSD'), fenob: sig('fenobarbital', '100 MG COM'),
+            lop: sig('loperamida', '2 MG COM'), cari: sig('carisoprodol', '125 MG COM'), peram: sig('perampanel', '4 MG COM REV'),
+            isoGel: sig('isotretinoina', '0,5 MG/G GEL CT BG AL X 30 G'), isoCap: sig('isotretinoina', '20 MG CAP MOLE'),
+            tali: E(s('talidomida'), null, null).reg.sigla, lena: E(s('lenalidomida'), null, null).reg.sigla, nalb: sig('nalbufina', '10 MG/ML SOL INJ CX AMP X 1ML')
+          }; }''')
+        esp = {'tram50': 'RCE', 'tram200': 'NRA', 'tramInj': 'RCE', 'cod': 'RCE', 'oxi20': 'RCE', 'oxi80': 'NRA', 'oxiLib': 'NRA', 'bup': 'RCE', 'fenob': 'RCE',
+               'lop': 'RS', 'cari': 'RS', 'peram': 'RCE', 'isoGel': 'RS', 'isoCap': 'NRE', 'tali': 'NRT', 'lena': 'NRC3', 'nalb': 'RCE'}
+        for k, v in esp.items():
+            check(f'enquadramento {k} = {v}', casos.get(k) == v, str(casos.get(k)))
+        pg.goto(base + '#p=Mevatyl'); pg.reload(); pg.wait_for_timeout(300)
+        r = pg.locator('#res').inner_text()
+        check('Mevatyl (THC + CBD registrado): Notificação A pela Lista A3', 'Para este medicamento: Notificação de Receita "A"' in r)
+        pg.goto(base + '#s=Talidomida'); pg.reload(); pg.wait_for_timeout(200)
+        r = pg.locator('#res').inner_text()
+        check('talidomida: 20 dias, unidade pública, termo em 3 vias', '20 dias' in r and 'unidade pública' in r and '3 vias' in r)
+        pg.goto(base + '#s=Lenalidomida'); pg.reload(); pg.wait_for_timeout(200)
+        r = pg.locator('#res').inner_text()
+        check('lenalidomida: RDC 735/2022 e 7 dias do teste de gravidez', 'RDC nº 735/2022' in r and '7 dias' in r)
+        pg.goto(base + '#s=Sibutramina'); pg.reload(); pg.wait_for_timeout(200)
+        r = pg.locator('#res').inner_text()
+        check('sibutramina: B2, 60 dias, termo do prescritor e DDR 15 mg', 'B2' in r and '60 dias' in r and 'Termo de Responsabilidade do Prescritor' in r and 'sibutramina 15 mg/dia' in r)
+        pg.goto(base + '#s=Morfina'); pg.reload(); pg.wait_for_timeout(200)
+        r = pg.locator('#res').inner_text()
+        check('Notificação A sem justificativa para outra UF (parágrafo revogado)', 'outra UF' not in r and 'Todo o território nacional' in r)
+        # Missão completa
+        pg.goto(base + '#s=Sertralina'); pg.reload(); pg.wait_for_timeout(200)
+        pts0 = pg.evaluate('SOS_JOGO.estado().pts')
+        for cb in pg.locator('#res details.check input[type=checkbox]').all():
+            cb.check()
+        pg.wait_for_timeout(200)
+        check('missão completa: dispensação liberada e pontos', 'Dispensação liberada' in pg.locator('#res').inner_text() and pg.evaluate('SOS_JOGO.estado().pts') > pts0)
+        # Modo treino
+        pg.click('#btTreino'); pg.wait_for_timeout(200)
+        check('modo treino abre e esconde a busca', pg.locator('#treino').is_visible() and not pg.locator('.hero').is_visible())
+        acertos = 0
+        for _ in range(6):
+            c = pg.evaluate('''() => { const p = document.querySelector('.papel'); return true; }''')
+            pg.locator('.opcoes').first.locator('button').first.click(); pg.wait_for_timeout(80)
+            pg.locator('.opcoes').nth(1).locator('button').first.click(); pg.wait_for_timeout(80)
+            check_ok = pg.locator('.veredito').count() == 1
+            acertos += check_ok
+            pg.locator('.veredito .btn').click(); pg.wait_for_timeout(80)
+        check('treino: 6 casos respondidos com veredito e explicação', acertos == 6)
+        check('treino: placar contabiliza os casos', pg.evaluate('SOS_JOGO.estado().casos') >= 6)
+        ger = pg.evaluate('''() => { const J = SOS_JOGO, falt = J.POOL.filter(x => J.subPor(x.s) < 0).map(x => x.s); let erros = 0, n = 0;
+          for (let i = 0; i < 400; i++) { try { const c = J.gerarCaso(); const t = J.explicar(c).join(' '); if (!c.reg || !c.reg.tipo || /undefined|NaN/.test(t)) erros++; n++; } catch (e) { erros++; } }
+          return {falt, erros, n}; }''')
+        check('treino: todas as substâncias do banco de casos estão nas listas', not ger['falt'], str(ger['falt']))
+        check('treino: 400 casos gerados sem erro', ger['erros'] == 0, str(ger))
+        pg.keyboard.press('1'); pg.wait_for_timeout(80)
+        check('treino: atalho de teclado responde a pergunta', pg.locator('.opcoes').first.locator('button[disabled]').count() > 0)
+        pg.goto(base + '#treino'); pg.reload(); pg.wait_for_timeout(200)
+        check('link direto #treino abre o treino', pg.locator('#treino').is_visible())
+        for w, h in [(375, 740), (820, 1180)]:
+            m = b.new_page(viewport={'width': w, 'height': h}); m.goto(base + '#treino'); m.wait_for_timeout(250)
+            check(f'treino sem rolagem horizontal em {w}px', m.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+            check(f'botões de resposta com área de toque adequada em {w}px', m.evaluate("Math.min(...[...document.querySelectorAll('.opcao')].map(b => b.getBoundingClientRect().height)) >= 44"))
+            m.close()
         m = b.new_page(viewport={'width': 375, 'height': 800}); m.goto(base + '#s=Tramadol'); m.wait_for_timeout(200)
         check('sem rolagem horizontal no celular', m.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         m.close()

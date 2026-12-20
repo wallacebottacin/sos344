@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [2.1.0] · 2026-12-20
+- Regras conferidas no texto consolidado do Anvisalegis: Notificações A, B, B2, C2 e Receita de Controle Especial válidas em todo o território nacional; talidomida pela RDC nº 11/2011 (20 dias); lenalidomida e pomalidomida pela RDC nº 735/2022 (20 dias, ou 7 dias do teste de gravidez); termo do prescritor e doses diárias máximas da B2 (RDC nº 50/2014); dados do comprador pela RDC nº 1.000/2025. Matriz de regras com a fonte de cada uma em `docs/matriz-de-regras.md`.
+- Adendos aplicados automaticamente pela apresentação lida no código de barras (por exemplo, tramadol até 100 mg por unidade em Receita de Controle Especial); medicamentos registrados à base de Cannabis com THC na Lista A3.
+- Gamificação: missão de dispensação no checklist e modo treino com prescrições fictícias, pontos, níveis, sequências e conquistas.
+- Logotipo do Lab Coral no cabeçalho, rodapé padronizado com registro no INPI, TRL e contato, política de privacidade e termos de uso.
+- SEO: imagem de compartilhamento, cartões sociais, dados estruturados com DOI e registro no INPI, sitemap e robots.
+
 ## [2.0.0] · 2026-12-20
 - Nova versão web estática, publicada no GitHub Pages, sem servidor, banco de dados ou cadastro.
 - Listas do Anexo I da Portaria 344/98 atualizadas pela RDC nº 1.036, de 9 de julho de 2026 (atualização nº 102): 783 substâncias e todos os adendos.

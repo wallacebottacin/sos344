@@ -15,6 +15,10 @@ a{color:var(--info-d)}
 .hd nav{display:flex;gap:18px}
 .hd nav a{color:var(--muted);text-decoration:none;font-weight:500}
 .hd nav a:hover{color:var(--ink)}
+.hd nav{align-items:center}
+.nav-lc{display:inline-flex;align-items:center;gap:6px;padding-left:14px;border-left:1px solid var(--bd)}
+.nav-lc img{width:24px;height:auto}
+@media (max-width:560px){.nav-lc{font-size:0;gap:0;padding-left:10px}.nav-lc img{width:22px}}
 main{max-width:900px;margin:0 auto;padding:0 clamp(14px,4vw,24px)}
 .hero{text-align:center;padding:44px 0 10px}
 .logo-grande{width:min(272px,70vw);height:auto}

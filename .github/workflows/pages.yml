@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html 404.html sw.js manifest.webmanifest robots.txt sitemap.xml llms.txt .nojekyll assets LICENSE NOTICE.md CITATION.cff _site/
-          sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/sw.js _site/index.html _site/404.html
+          sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" _site/sw.js _site/index.html _site/404.html _site/assets/js/app.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

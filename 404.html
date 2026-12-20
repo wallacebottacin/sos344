@@ -7,7 +7,7 @@
 <meta name="description" content="Consulte em que lista da Portaria 344/98 está um medicamento controlado, qual receituário exige e o que conferir na dispensação. Gratuito e atualizado.">
 <meta name="author" content="Wallace Entringer Bottacin">
 <meta name="keywords" content="Portaria 344, medicamentos controlados, notificação de receita, receita de controle especial, lista A1, lista B1, lista C1, dispensação, farmácia, SNCR, RDC 1000/2025, Lab Coral, UFPE">
-<meta name="theme-color" content="#0b2e38">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://wallacebottacin.github.io/sos344/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/img/icon-32.png" sizes="32x32">
@@ -29,20 +29,24 @@
 </head>
 <body>
 <header class="hd">
-  <a class="brand" href="./"><img src="assets/img/icon-32.png" alt="" width="28" height="28"><span>SOS344</span></a>
-  <nav><a href="#listas">Listas</a><a href="#sobre">Sobre e como citar</a><a href="https://github.com/wallacebottacin/sos344">Código</a></nav>
+  <a class="brand" href="./" aria-label="SOS344, início"><img src="assets/img/sos344.svg" alt="SOS344" width="120" height="40"></a>
+  <nav><a href="#listas">Listas</a><a href="#sobre">Sobre</a><a href="https://github.com/wallacebottacin/sos344">Código</a></nav>
 </header>
 
 <main id="main">
   <section class="hero">
-    <h1>Que receituário este <em>medicamento controlado</em> exige?</h1>
-    <p class="lead">Digite a substância ou o nome comercial. O SOS344 mostra a lista da Portaria 344/98, o tipo de receituário, a validade, os limites de quantidade e o que conferir antes de dispensar.</p>
+    <img class="logo-grande" src="assets/img/sos344.svg" alt="" width="272" height="91">
+    <h1>Que receituário este medicamento controlado exige?</h1>
     <div class="busca" role="search">
-      <label for="q" class="sr">Substância ou medicamento</label>
-      <input id="q" type="search" autocomplete="off" placeholder="Ex.: clonazepam, tramadol, Rivotril" aria-describedby="qAjuda" aria-controls="sug" aria-autocomplete="list">
+      <label for="q" class="sr">Substância, medicamento ou código de barras</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Digite o medicamento controlado" aria-describedby="qAjuda" aria-controls="sug" aria-autocomplete="list">
+      <button id="btCam" class="cam" type="button" aria-label="Ler o código de barras com a câmera" title="Ler código de barras">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 5h2v14H3zm3 0h1v14H6zm2 0h2v14H8zm3 0h1v14h-1zm2 0h2v14h-2zm3 0h1v14h-1zm2 0h3v14h-3z"/></svg>
+        <span>Código de barras</span>
+      </button>
       <ul id="sug" class="sug" role="listbox" hidden></ul>
-      <p id="qAjuda" class="muted">Prefira o nome do princípio ativo. Listas atualizadas pela <span id="fonteNorma"></span>.</p>
     </div>
+    <p id="qAjuda" class="ajuda">Use o nome do princípio ativo, o nome comercial ou leia o código de barras da embalagem com a câmera. Listas atualizadas pela <span id="fonteNorma"></span>.</p>
   </section>
 
   <article id="res" class="res" hidden aria-live="polite"></article>
@@ -54,8 +58,8 @@
 
   <section id="sobre" class="sec">
     <h2>Sobre o SOS344</h2>
-    <p>O SOS344 apoia farmacêuticos, estudantes e equipes de assistência farmacêutica na dispensação de medicamentos sujeitos a controle especial. As listas de substâncias vêm do Anexo I da Portaria SVS/MS nº 344/1998, na versão publicada pela Anvisa; os nomes comerciais vêm dos dados abertos de medicamentos registrados da Anvisa (<span id="fonteProd"></span>); as regras de receituário consideram a Portaria 344/98, a Portaria nº 6/1999, a RDC nº 1.000/2025 e as normas específicas citadas em cada caso (revisão: <span id="revRegras"></span>).</p>
-    <div class="alerta"><strong>Ferramenta de apoio.</strong> O SOS344 não substitui a leitura da legislação vigente nem o julgamento profissional. Adendos podem mudar o receituário conforme a concentração ou a forma farmacêutica; nesses casos, confira a rotulagem e a bula do produto. Normas estaduais e municipais podem trazer exigências adicionais.</div>
+    <p>O SOS344 apoia farmacêuticos, estudantes e equipes de assistência farmacêutica na dispensação de medicamentos sujeitos a controle especial. As listas de substâncias vêm do Anexo I da Portaria SVS/MS nº 344/1998, na versão publicada pela Anvisa; os nomes comerciais, dos dados abertos de medicamentos registrados da Anvisa (<span id="fonteProd"></span>); os códigos de barras, da lista de preços da CMED (<span id="fonteEan"></span>); e as regras de receituário consideram a Portaria 344/98, a Portaria nº 6/1999, a RDC nº 1.000/2025 e as normas específicas citadas em cada caso (revisão: <span id="revRegras"></span>). A leitura do código de barras acontece no próprio aparelho: nenhuma imagem da câmera sai dele.</p>
+    <div class="aviso"><strong>Ferramenta de apoio.</strong> O SOS344 não substitui a leitura da legislação vigente nem o julgamento profissional. Adendos podem mudar o receituário conforme a concentração ou a forma farmacêutica; nesses casos, confira a rotulagem e a bula do produto. Normas estaduais e municipais podem trazer exigências adicionais.</div>
     <h3>Como citar</h3>
     <div class="ref"><p class="ref-t" id="citacao">BOTTACIN, Wallace Entringer; BOTTACIN, Wadham Entringer; SOUZA, Thaís Teles de; REIS, Walleri Christini Torelli. <strong>SOS344</strong>: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica. Versão 2.0.0. Recife: Lab Coral, Universidade Federal de Pernambuco, 2026. Software. DOI: 10.5281/zenodo.25461652. Disponível em: https://wallacebottacin.github.io/sos344/.</p>
       <div class="ref-bar"><button class="btn small" type="button" id="btCitar">📋 Copiar referência</button><span id="citado" class="muted" role="status" aria-live="polite"></span></div></div>
@@ -63,8 +67,15 @@
   </section>
 </main>
 
+<dialog id="scanner" aria-labelledby="scTit">
+  <div class="sc-hd"><h2 id="scTit">Ler código de barras</h2><button id="scFechar" class="x" type="button" aria-label="Fechar">✕</button></div>
+  <div class="sc-video"><video id="scVideo" playsinline muted></video><div class="sc-mira" aria-hidden="true"></div></div>
+  <p id="scStatus" class="muted" role="status" aria-live="polite">Aponte a câmera para o código de barras da embalagem.</p>
+  <form id="scForm" class="sc-form"><label for="scEan">Ou digite os números do código</label><div><input id="scEan" inputmode="numeric" pattern="[0-9]*" maxlength="14" placeholder="789…"><button class="btn" type="submit">Buscar</button></div></form>
+</dialog>
+
 <footer class="ft">
-  <p><img src="assets/img/labcoral.svg" alt="" width="22" height="22"> <strong>SOS344</strong> · software livre sob a <a href="https://github.com/wallacebottacin/sos344/blob/main/LICENSE">licença GPL-3.0</a>, com termo de atribuição · <a href="https://github.com/wallacebottacin/sos344">Código-fonte</a> · <a href="https://github.com/wallacebottacin/sos344/issues">Relatar erro ou atualização</a></p>
+  <p><a href="https://labcoral.org" class="lc"><img src="assets/img/labcoral.svg" alt="" width="22" height="22"> Lab Coral · UFPE</a> · software livre sob a <a href="https://github.com/wallacebottacin/sos344/blob/main/LICENSE">licença GPL-3.0</a>, com termo de atribuição · <a href="https://github.com/wallacebottacin/sos344/issues">Relatar erro ou atualização</a></p>
 </footer>
 <script src="assets/js/listas.js?v=__BUILD__"></script>
 <script src="assets/js/produtos.js?v=__BUILD__"></script>

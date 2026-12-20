@@ -12,6 +12,7 @@
   $('fonteNorma').textContent = LS.fonte.norma + ' (atualização nº ' + LS.fonte.atualizacao + ')';
   $('fonteProd').textContent = 'extração de ' + PR.data.split('-').reverse().join('/');
   $('revRegras').textContent = RG.revisao;
+  $('fonteEan').textContent = 'dezembro de 2026';
 
   /* Índice de busca */
   var idx = [];
@@ -53,7 +54,7 @@
   q.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, atualSug.length - 1); marcar(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); marcar(); e.preventDefault(); }
-    else if (e.key === 'Enter') { var x = atualSug[sel >= 0 ? sel : 0]; if (x) escolher(x); else if (norm(q.value).length >= 3) semResultado(); e.preventDefault(); }
+    else if (e.key === 'Enter') { if (/^\s*\d{8,14}\s*$/.test(q.value)) { sug.hidden = true; buscarEan(q.value.trim()); e.preventDefault(); return; } var x = atualSug[sel >= 0 ? sel : 0]; if (x) escolher(x); else if (norm(q.value).length >= 3) semResultado(); e.preventDefault(); }
     else if (e.key === 'Escape') { sug.hidden = true; }
   });
   q.addEventListener('blur', function () { setTimeout(function () { sug.hidden = true; }, 150); });
@@ -63,10 +64,11 @@
     history.replaceState(null, '', '#' + (x.tipo === 's' ? 's=' : 'p=') + encodeURIComponent(x.txt));
     if (x.tipo === 's') mostrarSubst([x.i], null); else mostrarSubst(PR.p[x.i].i, PR.p[x.i]);
   }
-  function semResultado() {
+  function semResultado(msg) {
     var r = $('res'); r.textContent = ''; r.hidden = false;
-    r.appendChild(el('h2', null, 'Nada encontrado'));
-    r.appendChild(el('p', null, 'A substância não aparece nas listas da Portaria 344/98 e nenhum medicamento registrado com esse nome contém substância controlada. Confira a grafia. Se o medicamento não for controlado, a dispensação segue a regra geral (receita simples ou venda livre, conforme o registro). Antimicrobianos seguem norma própria (RDC nº 471/2021), com retenção da receita.'));
+    var v = el('div', 'vazio'); v.appendChild(el('h2', null, 'Nada encontrado'));
+    v.appendChild(el('p', null, msg || 'A substância não aparece nas listas da Portaria 344/98 e nenhum medicamento registrado com esse nome contém substância controlada. Confira a grafia. Se o medicamento não for controlado, a dispensação segue a regra geral (receita simples ou venda livre, conforme o registro). Antimicrobianos seguem norma própria (RDC nº 471/2021), com retenção da receita.'));
+    r.appendChild(v); r.scrollIntoView({ block: 'start' });
   }
 
   function adendosDa(lista, s) {
@@ -75,51 +77,53 @@
     return A.map(function (a) { var t = norm(a.t); var irrelevante = /padr(o|õ)es anal(i|í)ticos|importa(c|ç)(a|ã)o e a exporta/i.test(a.t);
       return { a: a, hit: !irrelevante && chaves.some(function (k) { return (' ' + t + ' ').indexOf(' ' + k + ' ') >= 0; }) }; });
   }
-
   function linha(dl, rot, val) { if (!val) return; dl.appendChild(el('dt', null, rot)); dl.appendChild(el('dd', null, val)); }
+  var ICONE_CAT = { 'Genérico': 'generico_icon', 'Novo': 'new_icon', 'Similar': 'similar_icon', 'Biológico': 'bio_icon', 'Específico': 'espe_icon' };
+  function iconeCat(c) { var f = ICONE_CAT[c]; if (!f) return null; var i = el('img'); i.src = 'assets/img/' + f + '.png'; i.alt = c; i.title = c; return i; }
+  function card(cor, icone) {
+    var c = el('section', 'card'), st = el('div', 'stripe'); st.style.background = cor;
+    if (icone) { var im = el('img'); im.src = 'assets/img/' + icone + '.png'; im.alt = ''; st.appendChild(im); }
+    var b = el('div', 'card-body'); c.appendChild(st); c.appendChild(b); return { c: c, b: b };
+  }
 
-  function mostrarSubst(ids, prod) {
+  function mostrarSubst(ids, prod, apres) {
     var r = $('res'); r.textContent = ''; r.hidden = false;
     if (prod) {
-      var ph = el('header', 'prod');
-      ph.appendChild(el('p', 'kicker', 'Medicamento registrado na Anvisa'));
-      ph.appendChild(el('h2', null, prod.p));
-      ph.appendChild(el('p', null, prod.s + (prod.c ? ' · ' + prod.c : '') + (prod.e ? ' · ' + prod.e : '') + (prod.r ? ' · registro ' + prod.r : '')));
-      r.appendChild(ph);
+      var pc = card('#c9ccd1', null), ph = el('div', 'prod-hd'), ic = iconeCat(prod.c); if (ic) ph.appendChild(ic);
+      var pt = el('div'); pt.appendChild(el('p', 'kicker', 'Medicamento registrado na Anvisa' + (prod.c ? ' · ' + prod.c : '')));
+      pt.appendChild(el('h2', null, prod.p)); if (apres) pt.appendChild(el('p', null, 'Apresentação: ' + apres));
+      pt.appendChild(el('p', 'muted', prod.s + (prod.e ? ' · ' + prod.e : '') + (prod.r ? ' · registro ' + prod.r : '')));
+      ph.appendChild(pt); pc.b.appendChild(ph); r.appendChild(pc.c);
     }
     ids.forEach(function (i) {
-      var s = LS.subs[i], reg = RG.regra(s.l), bloco = el('section', 'subst');
-      var h = el('header', 'subst-hd');
+      var s = LS.subs[i], reg = RG.regra(s.l);
+      var ads = adendosDa(s.l, s), rel = ads.filter(function (x) { return x.hit; });
+      var k = card(reg.proibido ? '#303030' : (reg.retem ? reg.cor : '#f1f2f4'), reg.proibido ? 'receituario_alerta' : (rel.length ? 'receituario_alerta' : (reg.retem ? 'receituario_obrigatorio' : 'receituario_outros')));
+      if (reg.cor === '#ffffff') k.c.querySelector('.stripe').style.background = '#e9ebee';
+      var bloco = k.b, h = el('header', 'subst-hd');
       h.appendChild(el('span', 'chip grande l-' + s.l.charAt(0), 'Lista ' + s.l));
       var tt = el('div'); tt.appendChild(el('h2', null, s.n)); tt.appendChild(el('p', 'muted', RG.nomes[s.l] + (s.a.length ? ' · também: ' + s.a.slice(0, 3).join('; ') : '')));
       h.appendChild(tt); bloco.appendChild(h);
       if (reg.proibido) {
         var pb = el('div', 'proibido'); pb.appendChild(el('strong', null, reg.tipo)); pb.appendChild(el('p', null, reg.proibido)); bloco.appendChild(pb);
       } else {
-        var rc = el('div', 'receita');
-        var sw = el('span', 'swatch'); sw.style.background = reg.cor; rc.appendChild(sw);
-        var rt = el('div'); rt.appendChild(el('p', 'kicker', reg.retem ? 'Receituário exigido (retido na farmácia)' : 'Receituário exigido'));
-        rt.appendChild(el('h3', null, reg.tipo)); rt.appendChild(el('p', 'muted', 'Cor: ' + reg.corNome));
-        rc.appendChild(rt); bloco.appendChild(rc);
+        var rc = el('div', 'receita'), sw = el('span', 'swatch'); sw.style.background = reg.cor; rc.appendChild(sw);
+        var rt = el('div'); rt.appendChild(el('p', 'kicker', reg.retem ? 'Receituário exigido · retido na farmácia' : 'Receituário exigido'));
+        rt.appendChild(el('h3', null, reg.tipo)); rt.appendChild(el('p', 'muted', 'Cor: ' + reg.corNome)); rc.appendChild(rt); bloco.appendChild(rc);
         var dl = el('dl', 'regras');
         linha(dl, 'Validade', reg.validade); linha(dl, 'Onde vale', reg.abrangencia); linha(dl, 'Quantidade máxima', reg.quantidade); linha(dl, 'Substâncias por receita', reg.substancias);
         bloco.appendChild(dl);
         (reg.extras || []).forEach(function (t) { bloco.appendChild(el('p', 'extra', t)); });
       }
-      var ads = adendosDa(s.l, s), rel = ads.filter(function (x) { return x.hit; });
       if (rel.length) {
         var av = el('div', 'alerta');
-        av.appendChild(el('strong', null, 'Atenção: ' + (rel.length === 1 ? 'há um adendo' : 'há adendos') + ' da Lista ' + s.l + ' que cita' + (rel.length === 1 ? '' : 'm') + ' esta substância e pode' + (rel.length === 1 ? '' : 'm') + ' mudar o receituário conforme a concentração ou a forma farmacêutica.'));
+        av.appendChild(el('strong', null, 'Atenção: ' + (rel.length === 1 ? 'há um adendo' : 'há adendos') + ' da Lista ' + s.l + ' que cita' + (rel.length === 1 ? '' : 'm') + ' esta substância e pode' + (rel.length === 1 ? '' : 'm') + ' mudar o receituário conforme a concentração ou a forma farmacêutica.' + (apres ? ' Compare com a apresentação lida: ' + apres + '.' : '')));
         rel.forEach(function (x) { av.appendChild(el('p', null, 'Adendo ' + x.a.n + ') ' + x.a.t)); });
         bloco.appendChild(av);
       }
       if (reg.check) {
-        var ck = el('details', 'check'); ck.open = true;
-        ck.appendChild(el('summary', null, 'Checklist de dispensação'));
-        reg.check.forEach(function (t, j) {
-          var lab = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.id = 'ck' + i + '_' + j;
-          lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + t)); ck.appendChild(lab);
-        });
+        var ck = el('details', 'check'); ck.open = true; ck.appendChild(el('summary', null, 'Checklist de dispensação'));
+        reg.check.forEach(function (t, j) { var lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'ck' + i + '_' + j; lab.appendChild(cb); lab.appendChild(el('span', null, t)); ck.appendChild(lab); });
         bloco.appendChild(ck);
       }
       if (ads.length) {
@@ -131,15 +135,67 @@
         var ps = PR.p.filter(function (p) { return p.i.indexOf(i) >= 0; });
         if (ps.length) {
           var dp = el('details', 'prods'); dp.appendChild(el('summary', null, 'Medicamentos registrados com esta substância (' + ps.length + ')'));
-          var ul = el('ul'); ps.slice(0, 200).forEach(function (p) { var li = el('li'); li.appendChild(el('strong', null, p.p)); li.appendChild(document.createTextNode(' · ' + p.s + (p.c ? ' · ' + p.c : ''))); ul.appendChild(li); });
+          var ul = el('ul'); ps.slice(0, 250).forEach(function (p) { var li = el('li'), ic2 = iconeCat(p.c); if (ic2) li.appendChild(ic2); var sp = el('span'); sp.appendChild(el('strong', null, p.p)); sp.appendChild(document.createTextNode(' · ' + p.s)); li.appendChild(sp); ul.appendChild(li); });
           dp.appendChild(ul); bloco.appendChild(dp);
         }
       }
       bloco.appendChild(el('p', 'base', 'Base legal: ' + reg.base + '. Listas: ' + LS.fonte.norma + '.'));
-      r.appendChild(bloco);
+      r.appendChild(k.c);
     });
     r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
+
+  /* Código de barras (EAN) */
+  function carregarScript(src) { return new Promise(function (ok, erro) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); }); }
+  var eanPronto = null;
+  function carregarEan() { if (!eanPronto) eanPronto = window.SOS_EAN ? Promise.resolve() : carregarScript('assets/js/ean.js?v=__BUILD__'); return eanPronto; }
+  function buscarEan(cod) {
+    cod = String(cod).replace(/\D/g, '');
+    return carregarEan().then(function () {
+      $('fonteEan').textContent = 'tabela de ' + window.SOS_EAN.data.split('-').reverse().join('/');
+      var x = window.SOS_EAN.e[cod] || window.SOS_EAN.e[cod.replace(/^0+/, '')];
+      history.replaceState(null, '', '#ean=' + cod);
+      if (!x) { semResultado('O código ' + cod + ' não está entre os medicamentos controlados da lista de preços da CMED. Em geral, isso indica um medicamento que não é controlado pela Portaria 344/98, mas confira a embalagem: tarja preta ou vermelha com os dizeres "venda sob prescrição médica - só pode ser vendido com retenção da receita" indicam controle especial. Tente também buscar pelo nome.'); return false; }
+      var prod = x[0] >= 0 ? PR.p[x[0]] : { p: x[1], s: x[4], i: x[3], c: '', e: '', r: '' };
+      q.value = prod.p; mostrarSubst(prod.i, prod, x[2]); return true;
+    });
+  }
+
+  var dlg = $('scanner'), video = $('scVideo'), fluxo = null, lendo = false;
+  function pararCamera() { lendo = false; if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; } video.srcObject = null; }
+  function fecharScanner() { pararCamera(); if (dlg.open) dlg.close(); }
+  function detectorPronto() {
+    if ('BarcodeDetector' in window) {
+      return window.BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('ean_13') >= 0) return new window.BarcodeDetector({ formats: ['ean_13', 'ean_8'] }); throw 0; });
+    }
+    return carregarScript('assets/vendor/barcode-detector/barcode-detector.js').then(function () {
+      var api = window.BarcodeDetectionAPI;
+      api.setZXingModuleOverrides({ locateFile: function (p) { return new URL('assets/vendor/barcode-detector/' + p, location.href).href; } });
+      return new api.BarcodeDetector({ formats: ['ean_13', 'ean_8'] });
+    });
+  }
+  $('btCam').addEventListener('click', function () {
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    $('scStatus').textContent = 'Abrindo a câmera…'; carregarEan();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('scStatus').textContent = 'Este navegador não dá acesso à câmera. Digite os números do código abaixo.'; return; }
+    Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }), detectorPronto()]).then(function (res) {
+      fluxo = res[0]; var det = res[1]; video.srcObject = fluxo; return video.play().then(function () {
+        lendo = true; $('scStatus').textContent = 'Aponte a câmera para o código de barras da embalagem.';
+        (function loop() {
+          if (!lendo) return;
+          det.detect(video).then(function (cods) {
+            var c = (cods || []).map(function (x) { return x.rawValue; }).filter(function (v) { return /^\d{8,14}$/.test(v); })[0];
+            if (c) { if (navigator.vibrate) navigator.vibrate(60); fecharScanner(); buscarEan(c); } else setTimeout(loop, 180);
+          }).catch(function () { setTimeout(loop, 400); });
+        })();
+      });
+    }).catch(function (e) {
+      $('scStatus').textContent = (e && e.name === 'NotAllowedError') ? 'Sem permissão para usar a câmera. Libere o acesso no navegador ou digite os números do código abaixo.' : 'Não foi possível ler pela câmera neste aparelho. Digite os números do código abaixo.';
+    });
+  });
+  $('scFechar').addEventListener('click', fecharScanner);
+  dlg.addEventListener('close', pararCamera);
+  $('scForm').addEventListener('submit', function (e) { e.preventDefault(); var v = $('scEan').value.replace(/\D/g, ''); if (v.length < 8) { $('scStatus').textContent = 'O código tem 8 ou 13 números.'; return; } fecharScanner(); buscarEan(v); });
 
   /* Tabela das listas */
   (function () {
@@ -165,6 +221,7 @@
   });
 
   /* Link direto: #s=Clonazepam ou #p=Rivotril */
+  var me = /^#ean=(\d{8,14})$/.exec(location.hash); if (me) buscarEan(me[1]);
   var m = /^#([sp])=(.+)$/.exec(location.hash);
   if (m) {
     var alvo = norm(decodeURIComponent(m[2]));

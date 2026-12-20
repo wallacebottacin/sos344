@@ -3,6 +3,7 @@
 **Consulta de medicamentos sujeitos a controle especial (Portaria SVS/MS nº 344/1998): lista, receituário e checklist de dispensação.**
 
 [![Abrir o SOS344](https://img.shields.io/badge/abrir-SOS344-e05a43)](https://wallacebottacin.github.io/sos344/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25461652.svg)](https://doi.org/10.5281/zenodo.25461652)
 [![Licença: GPL v3](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-blue)](LICENSE)
 
 Digite a substância ou o nome comercial e veja:
@@ -43,9 +44,9 @@ Para atualizar as listas quando a Anvisa publicar nova RDC:
 
 ## Como citar
 
-> BOTTACIN, Wallace Entringer; BOTTACIN, Wadham Entringer; SOUZA, Thaís Teles de; REIS, Walleri Christini Torelli. **SOS344**: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica. Versão 2.0.0. Recife: Lab Coral, Universidade Federal de Pernambuco, 2026. Software. Disponível em: https://wallacebottacin.github.io/sos344/.
+> BOTTACIN, Wallace Entringer; BOTTACIN, Wadham Entringer; SOUZA, Thaís Teles de; REIS, Walleri Christini Torelli. **SOS344**: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica. Versão 2.0.0. Recife: Lab Coral, Universidade Federal de Pernambuco, 2026. Software. DOI: 10.5281/zenodo.25461652. Disponível em: https://wallacebottacin.github.io/sos344/.
 
-O arquivo [`CITATION.cff`](CITATION.cff) permite gerar a citação em APA e BibTeX pelo botão "Cite this repository" do GitHub.
+O DOI 10.5281/zenodo.25461652 (Zenodo) aponta sempre para a versão mais recente; cada versão também tem DOI próprio no Zenodo. O arquivo [`CITATION.cff`](CITATION.cff) permite gerar a citação em APA e BibTeX pelo botão "Cite this repository" do GitHub.
 
 ## Autoria e licença
 

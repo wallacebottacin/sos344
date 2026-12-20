@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wallacebottacin.github.io/sos344/sitemap.xml

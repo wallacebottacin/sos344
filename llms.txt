@@ -1,0 +1,8 @@
+# SOS344
+
+> Ferramenta web gratuita, em português, para consultar em que lista da Portaria SVS/MS nº 344/1998 está uma substância ou um medicamento registrado na Anvisa, qual receituário a dispensação exige (Notificação de Receita A, B, B2, Notificação Especial, Receita de Controle Especial), validade, abrangência, limites de quantidade, adendos aplicáveis e checklist de dispensação.
+
+- [Aplicação](https://wallacebottacin.github.io/sos344/): busca por substância ou nome comercial; links diretos no formato https://wallacebottacin.github.io/sos344/#s=Clonazepam.
+- [Código-fonte e dados](https://github.com/wallacebottacin/sos344): listas do Anexo I (atualização nº 102, RDC nº 1.036/2026), medicamentos registrados (dados abertos da Anvisa) e regras com base legal.
+
+Autoria: Wallace Entringer Bottacin, Wadham Entringer Bottacin, Thaís Teles de Souza e Walleri Christini Torelli Reis. Registro INPI BR512023000029-9. Mantido pelo Lab Coral (labcoral.org), Departamento de Ciências Farmacêuticas da UFPE. Ferramenta de apoio: não substitui a legislação vigente.

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOS344 · consulta de medicamentos controlados da Portaria 344/98</title>
+<meta name="description" content="Consulte em que lista da Portaria 344/98 está um medicamento controlado, qual receituário exige e o que conferir na dispensação. Gratuito e atualizado.">
+<meta name="author" content="Wallace Entringer Bottacin">
+<meta name="keywords" content="Portaria 344, medicamentos controlados, notificação de receita, receita de controle especial, lista A1, lista B1, lista C1, dispensação, farmácia, SNCR, RDC 1000/2025, Lab Coral, UFPE">
+<meta name="theme-color" content="#0b2e38">
+<link rel="canonical" href="https://wallacebottacin.github.io/sos344/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="SOS344 · medicamentos controlados">
+<meta property="og:description" content="Lista da Portaria 344/98, tipo de receituário e checklist de dispensação para cada substância e medicamento registrado.">
+<meta property="og:url" content="https://wallacebottacin.github.io/sos344/">
+<meta property="og:image" content="https://wallacebottacin.github.io/sos344/assets/img/icon-512.png">
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=__BUILD__">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":["SoftwareApplication","WebApplication"],"@id":"https://wallacebottacin.github.io/sos344/#app","name":"SOS344","alternateName":"Sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica","url":"https://wallacebottacin.github.io/sos344/","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"pt-BR","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"license":"https://www.gnu.org/licenses/gpl-3.0.html","softwareVersion":"2.0.0","codeRepository":"https://github.com/wallacebottacin/sos344","description":"Consulta a lista da Portaria SVS/MS nº 344/1998 de substâncias e medicamentos registrados, o tipo de receituário exigido, prazos, quantidades e o checklist de dispensação.","author":[{"@type":"Person","name":"Wallace Entringer Bottacin","url":"https://labcoral.org"},{"@type":"Person","name":"Wadham Entringer Bottacin"},{"@type":"Person","name":"Thaís Teles de Souza"},{"@type":"Person","name":"Walleri Christini Torelli Reis"}],"publisher":{"@id":"https://labcoral.org/#org"},"isBasedOn":{"@type":"Legislation","name":"Portaria SVS/MS nº 344, de 12 de maio de 1998","legislationJurisdiction":"BR"}},
+{"@type":"ResearchOrganization","@id":"https://labcoral.org/#org","name":"Lab Coral · Laboratório de Saúde Digital e IA Aplicada à Clínica","url":"https://labcoral.org","parentOrganization":{"@type":"CollegeOrUniversity","name":"Universidade Federal de Pernambuco"}}
+]}
+</script>
+</head>
+<body>
+<header class="hd">
+  <a class="brand" href="./"><img src="assets/img/icon-32.png" alt="" width="28" height="28"><span>SOS344</span></a>
+  <nav><a href="#listas">Listas</a><a href="#sobre">Sobre e como citar</a><a href="https://github.com/wallacebottacin/sos344">Código</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1>Que receituário este <em>medicamento controlado</em> exige?</h1>
+    <p class="lead">Digite a substância ou o nome comercial. O SOS344 mostra a lista da Portaria 344/98, o tipo de receituário, a validade, os limites de quantidade e o que conferir antes de dispensar.</p>
+    <div class="busca" role="search">
+      <label for="q" class="sr">Substância ou medicamento</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Ex.: clonazepam, tramadol, Rivotril" aria-describedby="qAjuda" aria-controls="sug" aria-autocomplete="list">
+      <ul id="sug" class="sug" role="listbox" hidden></ul>
+      <p id="qAjuda" class="muted">Prefira o nome do princípio ativo. Listas atualizadas pela <span id="fonteNorma"></span>.</p>
+    </div>
+  </section>
+
+  <article id="res" class="res" hidden aria-live="polite"></article>
+
+  <section id="listas" class="sec">
+    <h2>As listas da Portaria 344/98</h2>
+    <div id="tabListas" class="tab-wrap"></div>
+  </section>
+
+  <section id="sobre" class="sec">
+    <h2>Sobre o SOS344</h2>
+    <p>O SOS344 apoia farmacêuticos, estudantes e equipes de assistência farmacêutica na dispensação de medicamentos sujeitos a controle especial. As listas de substâncias vêm do Anexo I da Portaria SVS/MS nº 344/1998, na versão publicada pela Anvisa; os nomes comerciais vêm dos dados abertos de medicamentos registrados da Anvisa (<span id="fonteProd"></span>); as regras de receituário consideram a Portaria 344/98, a Portaria nº 6/1999, a RDC nº 1.000/2025 e as normas específicas citadas em cada caso (revisão: <span id="revRegras"></span>).</p>
+    <div class="alerta"><strong>Ferramenta de apoio.</strong> O SOS344 não substitui a leitura da legislação vigente nem o julgamento profissional. Adendos podem mudar o receituário conforme a concentração ou a forma farmacêutica; nesses casos, confira a rotulagem e a bula do produto. Normas estaduais e municipais podem trazer exigências adicionais.</div>
+    <h3>Como citar</h3>
+    <div class="ref"><p class="ref-t" id="citacao">BOTTACIN, Wallace Entringer; BOTTACIN, Wadham Entringer; SOUZA, Thaís Teles de; REIS, Walleri Christini Torelli. <strong>SOS344</strong>: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica. Versão 2.0.0. Recife: Lab Coral, Universidade Federal de Pernambuco, 2026. Software. Disponível em: https://wallacebottacin.github.io/sos344/.</p>
+      <div class="ref-bar"><button class="btn small" type="button" id="btCitar">📋 Copiar referência</button><span id="citado" class="muted" role="status" aria-live="polite"></span></div></div>
+    <p>Programa de computador registrado no INPI (processo BR512023000029-9). Mantido pelo <a href="https://labcoral.org">Lab Coral</a> (Laboratório de Saúde Digital e IA Aplicada à Clínica), Departamento de Ciências Farmacêuticas da Universidade Federal de Pernambuco.</p>
+  </section>
+</main>
+
+<footer class="ft">
+  <p><img src="assets/img/labcoral.svg" alt="" width="22" height="22"> <strong>SOS344</strong> · software livre sob a <a href="https://github.com/wallacebottacin/sos344/blob/main/LICENSE">licença GPL-3.0</a>, com termo de atribuição · <a href="https://github.com/wallacebottacin/sos344">Código-fonte</a> · <a href="https://github.com/wallacebottacin/sos344/issues">Relatar erro ou atualização</a></p>
+</footer>
+<script src="assets/js/listas.js?v=__BUILD__"></script>
+<script src="assets/js/produtos.js?v=__BUILD__"></script>
+<script src="assets/js/regras.js?v=__BUILD__"></script>
+<script src="assets/js/app.js?v=__BUILD__"></script>
+</body>
+</html>

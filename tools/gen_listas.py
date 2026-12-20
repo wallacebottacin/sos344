@@ -80,6 +80,9 @@ def main():
                 nome = nome.capitalize() if not re.search(r'\d|-', nome) else nome
             alias = [a for a in re.findall(r'\(([^)]+)\)', nome)] + s['sin']
             principal = re.sub(r'\s*\([^)]*\)', '', nome).strip() or nome
+            if ' ou ' in principal:
+                partes = [p.strip() for p in principal.split(' ou ') if p.strip()]
+                principal, alias = partes[0], alias + partes[1:]
             chaves = sorted({norm(x) for x in [nome, principal] + alias if norm(x)})
             subs.append({'n': principal, 'nc': nome, 'l': k, 'a': alias[:6], 'k': chaves})
     for L in listas.values():

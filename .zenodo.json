@@ -1,0 +1,18 @@
+{
+  "title": "SOS344: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica",
+  "upload_type": "software",
+  "description": "<p>Ferramenta web gratuita e de código aberto para consultar em que lista da Portaria SVS/MS nº 344/1998 está uma substância ou um medicamento registrado na Anvisa, qual receituário a dispensação exige (Notificação de Receita A, B, B2, Notificação Especial ou Receita de Controle Especial), validade, abrangência, limites de quantidade, adendos aplicáveis e checklist de dispensação. Listas atualizadas pela RDC nº 1.036/2026 (atualização nº 102 do Anexo I) e regras revisadas conforme a RDC nº 1.000/2025. Inclui a versão original em PHP (2022), registrada no INPI (BR512023000029-9). Mantido pelo Lab Coral (Laboratório de Saúde Digital e IA Aplicada à Clínica), Departamento de Ciências Farmacêuticas, Universidade Federal de Pernambuco.</p><p>Aplicação: https://wallacebottacin.github.io/sos344/</p>",
+  "creators": [
+    {"name": "Bottacin, Wallace Entringer", "affiliation": "Lab Coral, Departamento de Ciências Farmacêuticas, Universidade Federal de Pernambuco"},
+    {"name": "Bottacin, Wadham Entringer"},
+    {"name": "Souza, Thaís Teles de"},
+    {"name": "Reis, Walleri Christini Torelli"}
+  ],
+  "license": "GPL-3.0-or-later",
+  "language": "por",
+  "keywords": ["Portaria 344/98", "medicamentos controlados", "dispensação", "assistência farmacêutica", "notificação de receita", "controlled substances", "pharmacy practice", "Anvisa"],
+  "related_identifiers": [
+    {"identifier": "https://wallacebottacin.github.io/sos344/", "relation": "isDocumentedBy", "resource_type": "software"},
+    {"identifier": "https://labcoral.org/", "relation": "isPartOf", "resource_type": "other"}
+  ]
+}

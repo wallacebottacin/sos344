@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Se você usar o SOS344, por favor cite-o conforme abaixo."
+title: "SOS344: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica"
+type: software
+authors:
+  - family-names: Bottacin
+    given-names: Wallace Entringer
+    affiliation: "Lab Coral, Departamento de Ciências Farmacêuticas, Universidade Federal de Pernambuco"
+  - family-names: Bottacin
+    given-names: Wadham Entringer
+  - family-names: Souza
+    given-names: Thaís Teles de
+  - family-names: Reis
+    given-names: Walleri Christini Torelli
+version: 2.0.0
+date-released: 2026-12-20
+license: GPL-3.0-or-later
+url: "https://wallacebottacin.github.io/sos344/"
+repository-code: "https://github.com/wallacebottacin/sos344"
+abstract: >-
+  Ferramenta web gratuita para consultar em que lista da Portaria SVS/MS nº 344/1998 está uma
+  substância ou um medicamento registrado na Anvisa, qual receituário a dispensação exige,
+  validade, abrangência, limites de quantidade, adendos aplicáveis e checklist de dispensação.
+keywords:
+  - Portaria 344/98
+  - medicamentos controlados
+  - dispensação
+  - assistência farmacêutica
+  - notificação de receita
+  - controlled substances
+  - pharmacy practice

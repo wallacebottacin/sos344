@@ -71,6 +71,7 @@ def main():
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
         b = p.chromium.launch(**kw)
         ctx = b.new_context(viewport={'width': 1200, 'height': 900})
+        ctx.route(re.compile(r'gc\.zgo\.at|goatcounter\.com'), lambda r: r.fulfill(status=200, content_type='text/javascript', body=''))
         ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=f'http://127.0.0.1:{PORT}')
         pg = ctx.new_page()
         pg.on('pageerror', lambda e: errors.append(str(e)))
@@ -178,11 +179,11 @@ def main():
         pg.goto(base + '#treino'); pg.reload(); pg.wait_for_timeout(200)
         check('link direto #treino abre o treino', pg.locator('#treino').is_visible())
         for w, h in [(375, 740), (820, 1180)]:
-            m = b.new_page(viewport={'width': w, 'height': h}); m.goto(base + '#treino'); m.wait_for_timeout(250)
+            m = b.new_page(viewport={'width': w, 'height': h}); m.route(re.compile(r'gc\.zgo\.at|goatcounter\.com'), lambda r: r.fulfill(status=200, content_type='text/javascript', body='')); m.goto(base + '#treino'); m.wait_for_timeout(250)
             check(f'treino sem rolagem horizontal em {w}px', m.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             check(f'botões de resposta com área de toque adequada em {w}px', m.evaluate("Math.min(...[...document.querySelectorAll('.opcao')].map(b => b.getBoundingClientRect().height)) >= 44"))
             m.close()
-        m = b.new_page(viewport={'width': 375, 'height': 800}); m.goto(base + '#s=Tramadol'); m.wait_for_timeout(200)
+        m = b.new_page(viewport={'width': 375, 'height': 800}); m.route(re.compile(r'gc\.zgo\.at|goatcounter\.com'), lambda r: r.fulfill(status=200, content_type='text/javascript', body='')); m.goto(base + '#s=Tramadol'); m.wait_for_timeout(200)
         check('sem rolagem horizontal no celular', m.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         m.close()
         check('sem erros no console', not errors, '; '.join(errors[:3]))

@@ -12,13 +12,13 @@ authors:
     given-names: Thaís Teles de
   - family-names: Reis
     given-names: Walleri Christini Torelli
-version: 2.1.0
+version: 2.1.1
 doi: 10.5281/zenodo.25461652
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25461652
     description: "DOI do projeto (todas as versões), Zenodo"
-date-released: 2026-12-20
+date-released: 2026-12-21
 license: GPL-3.0-or-later
 url: "https://wallacebottacin.github.io/sos344/"
 repository-code: "https://github.com/wallacebottacin/sos344"

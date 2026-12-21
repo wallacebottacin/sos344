@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## [2.1.1] · 2026-12-21
+- Estatísticas de uso agregadas e anônimas com o GoatCounter (sem cookies, sem identificar pessoas), para medir o alcance do projeto. Política de privacidade atualizada com o que é contado e a base legal.
+
 ## [2.1.0] · 2026-12-20
 - Regras conferidas no texto consolidado do Anvisalegis: Notificações A, B, B2, C2 e Receita de Controle Especial válidas em todo o território nacional; talidomida pela RDC nº 11/2011 (20 dias); lenalidomida e pomalidomida pela RDC nº 735/2022 (20 dias, ou 7 dias do teste de gravidez); termo do prescritor e doses diárias máximas da B2 (RDC nº 50/2014); dados do comprador pela RDC nº 1.000/2025. Matriz de regras com a fonte de cada uma em `docs/matriz-de-regras.md`.
 - Adendos aplicados automaticamente pela apresentação lida no código de barras (por exemplo, tramadol até 100 mg por unidade em Receita de Controle Especial); medicamentos registrados à base de Cannabis com THC na Lista A3.

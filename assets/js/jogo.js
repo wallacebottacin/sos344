@@ -98,6 +98,7 @@
             fim.className = 'missao-fim ok'; fim.textContent = ''; fim.appendChild(el('strong', null, '✅ Dispensação liberada'));
             fim.appendChild(el('p', null, 'Todos os requisitos conferidos. Registre a dispensação e oriente o paciente sobre o uso.')); fim.hidden = false; acoes.hidden = true;
             if (!calmo) { ck.classList.add('festa'); setTimeout(function () { ck.classList.remove('festa'); }, 1200); }
+            if (window.lcEvento) lcEvento('sos344-missao-concluida', 'SOS344: missão de dispensação concluída');
             conquista('missao'); if (E.missoes >= 10) conquista('missao10');
           }
         });
@@ -288,6 +289,7 @@
       if (pts) ganha(pts, res);
       explicar(c).forEach(function (t) { res.appendChild(el('p', null, t)); });
       var prox = el('button', 'btn', 'Próximo caso →'); prox.type = 'button'; prox.addEventListener('click', novoCaso); res.appendChild(prox);
+      if (window.lcEvento) lcEvento('sos344-treino-questao', 'SOS344: questão de treino respondida');
       area.appendChild(res); prox.focus({ preventScroll: true }); if (!calmo) res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       if (ok) {
         conquista('primeira'); if (E.seq >= 5) conquista('seq5'); if (E.seq >= 10) conquista('seq10');

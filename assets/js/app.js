@@ -192,6 +192,7 @@
       var resumo = el('p', 'resumo'); resumo.appendChild(el('strong', null, 'Para este medicamento: ')); resumo.appendChild(document.createTextNode(piores[0].tipo + ' (vale a exigência mais restritiva entre as substâncias).'));
       r.firstChild.querySelector('.card-body').appendChild(resumo);
     }
+    if (window.lcEvento) lcEvento('sos344-consulta-produto', 'SOS344: consulta de produto');
     if (window.SOS_MISSAO) window.SOS_MISSAO.iniciar(r);
     r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }

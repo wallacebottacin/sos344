@@ -6,6 +6,7 @@
 - [Medicamentos controlados de A a Z](https://wallacebottacin.github.io/sos344/medicamentos/): lista e receituário de cada substância registrada.
 - [Receita eletrônica e SNCR](https://wallacebottacin.github.io/sos344/receita-eletronica-sncr/): receita de controle especial eletrônica pode ser emitida sem número até 3/3/2027 (RDC nº 1.046/2026).
 - [Aplicação](https://wallacebottacin.github.io/sos344/): busca por substância ou nome comercial; links diretos no formato https://wallacebottacin.github.io/sos344/#s=Clonazepam.
+- Fora da Portaria 344/98, com retenção da receita: agonistas de GLP-1 como Ozempic e Mounjaro (2 vias, 90 dias) e antimicrobianos (2 vias, 10 dias), pela RDC nº 471/2021 com a redação da RDC nº 973/2025 e pela IN nº 360/2025.
 - [Código-fonte e dados](https://github.com/wallacebottacin/sos344): listas do Anexo I (atualização nº 102, RDC nº 1.036/2026), medicamentos registrados (dados abertos da Anvisa) e regras com base legal.
 
 Autoria: Wallace Entringer Bottacin, Wadham Entringer Bottacin, Thaís Teles de Souza e Walleri Christini Torelli Reis. Registro INPI BR512023000029-9. Mantido pelo Lab Coral (labcoral.org), Departamento de Ciências Farmacêuticas da UFPE. Ferramenta de apoio: não substitui a legislação vigente.

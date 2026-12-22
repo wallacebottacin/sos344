@@ -6,11 +6,12 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25461652.svg)](https://doi.org/10.5281/zenodo.25461652)
 [![Licença: GPL v3](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-blue)](LICENSE)
 
-Digite a substância ou o nome comercial e veja:
+Digite a substância ou o nome comercial (pode incluir dose e forma, como "clonazepam 2 mg") e veja:
 
 - em que **lista** da Portaria 344/98 a substância está;
 - o **receituário** exigido (Notificação de Receita A, B ou B2, Notificação de Receita Especial, Receita de Controle Especial ou receita sem retenção), com cor, **validade**, **onde vale** e **limites de quantidade**;
 - os **adendos** da lista que citam a substância e podem mudar o receituário conforme a concentração ou a forma farmacêutica;
+- os medicamentos **fora da Portaria 344/98 com retenção de receita**: agonistas de GLP-1 (90 dias) e antimicrobianos (10 dias), pela RDC nº 471/2021 (redação da RDC nº 973/2025) e IN nº 360/2025;
 - um **checklist de dispensação** e os **medicamentos registrados** na Anvisa que contêm a substância.
 
 **Use agora:** https://wallacebottacin.github.io/sos344/ · Link direto: `https://wallacebottacin.github.io/sos344/#s=Clonazepam`
@@ -23,6 +24,7 @@ Digite a substância ou o nome comercial e veja:
 |---|---|---|
 | Substâncias e adendos | Anexo I da Portaria 344/98, [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/controlados/lista-substancias) | Atualização nº 102, RDC nº 1.036, de 9/7/2026 |
 | Medicamentos registrados | [Dados abertos da Anvisa](https://dados.anvisa.gov.br/dados/CONSULTAS/PRODUTOS/), `TA_CONSULTA_MEDICAMENTOS.CSV` | Extração de 18/12/2026 |
+| Agonistas de GLP-1 e antimicrobianos | IN nº 360/2025 e marcas com registro ativo nos dados abertos da Anvisa, em `assets/js/retencao.js` | Extração de 21/12/2026 |
 | Regras de receituário | Portaria 344/98, Portaria nº 6/1999, RDC nº 1.000/2025 e normas específicas, em `assets/js/regras.js` | Revisão de dezembro de 2026 |
 
 Para atualizar as listas quando a Anvisa publicar nova RDC:
@@ -44,7 +46,7 @@ Para atualizar as listas quando a Anvisa publicar nova RDC:
 
 ## Como citar
 
-> BOTTACIN, Wallace Entringer; BOTTACIN, Wadham Entringer; SOUZA, Thaís Teles de; REIS, Walleri Christini Torelli. **SOS344**: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica. Versão 2.2.1. Recife: Lab Coral, Universidade Federal de Pernambuco, 2026. Software. DOI: 10.5281/zenodo.25461652. Disponível em: https://wallacebottacin.github.io/sos344/.
+> BOTTACIN, Wallace Entringer; BOTTACIN, Wadham Entringer; SOUZA, Thaís Teles de; REIS, Walleri Christini Torelli. **SOS344**: sistema inteligente para a dispensação de medicamentos sujeitos a controle especial com base em requisitos técnicos e legais no contexto da Assistência Farmacêutica. Versão 2.3.0. Recife: Lab Coral, Universidade Federal de Pernambuco, 2026. Software. DOI: 10.5281/zenodo.25461652. Disponível em: https://wallacebottacin.github.io/sos344/.
 
 O DOI 10.5281/zenodo.25461652 (Zenodo) aponta sempre para a versão mais recente; cada versão também tem DOI próprio no Zenodo. O arquivo [`CITATION.cff`](CITATION.cff) permite gerar a citação em APA e BibTeX pelo botão "Cite this repository" do GitHub.
 

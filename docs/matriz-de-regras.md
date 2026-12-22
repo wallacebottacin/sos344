@@ -65,7 +65,18 @@ Avisos exibidos sem mudar o receituário: cetamina e escetamina só em estabelec
 
 Quando a apresentação não é conhecida (busca pelo nome da substância), o sistema mostra as duas possibilidades e pede a leitura do código de barras ou a conferência da rotulagem. Se a dose estiver acima do limite, vale o receituário da lista.
 
-## 4. Pontos para a validação do responsável técnico
+## 4. Fora da Portaria 344/98, com retenção da receita
+
+| Grupo | Receita | Validade | Fonte |
+|---|---|---|---|
+| Agonistas de GLP-1: semaglutida, liraglutida, dulaglutida, tirzepatida e lixisenatida, isoladas ou em associação | 2 vias, 2ª via retida, sem modelo específico, todo o território nacional | 90 dias da emissão | RDC nº 471/2021, arts. 6º a 10, com a redação da RDC nº 973/2025; IN nº 360/2025, art. 2º e § 1º |
+| Antimicrobianos da lista da IN nº 360/2025 (não os de uso exclusivo hospitalar) | 2 vias, 2ª via retida, sem modelo específico, todo o território nacional | 10 dias da emissão | RDC nº 471/2021; IN nº 360/2025, art. 1º, §§ 1º e 2º |
+
+Tratamento prolongado (mais de 30 dias): a receita com indicação de uso contínuo e quantidade para cada 30 dias serve para novas compras em até 90 dias (RDC nº 471/2021, art. 9º).
+
+A busca que não encontra um nome nunca afirma que o medicamento não é controlado: orienta a conferir grafia, tarja e rotulagem. Erros de grafia geram sugestão, nunca escolha automática.
+
+## 5. Pontos para a validação do responsável técnico
 
 1. B2: validade de 30 dias e abrangência nacional vêm de fonte secundária (RDC 58/2007 com redação da RDC 689/2022), porque o texto não abriu no Anvisalegis.
 2. O adendo 4 da Lista C3 ainda cita a RDC 191/2017 "ou norma que vier a substituí-la"; o sistema aplica a RDC 735/2022, que a revogou.

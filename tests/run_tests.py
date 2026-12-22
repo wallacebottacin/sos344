@@ -4,8 +4,10 @@ Uso:  python tests/run_tests.py            (usa o Chromium do Playwright)
       CHROME=/caminho/chrome python tests/run_tests.py
 Sai com código 1 se algum teste falhar.
 """
-import functools, http.server, json, os, re, socketserver, subprocess, sys, threading
+import functools, http.server, json, os, pathlib, re, socketserver, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import comum
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = int(os.environ.get('PORT', '8796'))
@@ -113,7 +115,39 @@ def main():
         pg.fill('#q', 'dimetocaina'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
         check('substância da Lista F aparece como proscrita', 'proscrito' in pg.locator('#res').inner_text().lower())
         pg.fill('#q', 'dipirona'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
-        check('substância não controlada: mensagem clara', 'Nada encontrado' in pg.locator('#res').inner_text())
+        check('substância não controlada: mensagem clara', 'Não encontramos' in pg.locator('#res').inner_text())
+        # Busca com dose, unidade e forma: tem de chegar à substância certa (relato de 21/12/2026)
+        def busca(termo):
+            pg.fill('#q', termo); pg.keyboard.press('Enter'); pg.wait_for_timeout(60)
+            return pg.locator('#res h2').first.inner_text(), pg.locator('#res').inner_text(), pg.locator('#res .quis strong').all_inner_texts()
+        for termo, esperado_t in [('clonazepam 2 mg', 'Lista B1'), ('clonazepam 2mg', 'Lista B1'), ('rivotril 2,5 mg/ml', 'Lista B1'), ('tramal 50', 'Lista A2'),
+                                  ('ritalina 10mg', 'Lista A3'), ('alprazolam comprimido', 'Lista B1'), ('morfina 10 mg/ml ampola', 'Lista A1'), ('codeina paracetamol', 'Lista A2'),
+                                  ('comprimido de paracetamol com codeína 30 mg', 'Lista A2'), ('4-AP', 'Lista D1'), ('valproato de sódio 500 mg', 'Lista C1')]:
+            t_, r, _ = busca(termo)
+            check(f'busca "{termo}" chega à {esperado_t}', esperado_t in r and 'Não encontramos' not in r, t_)
+        # Erro de grafia: sugere e não escolhe sozinho
+        for termo, certo in [('diazepan', 'Diazepam'), ('tranadol', 'Tramadol'), ('clonasepan 2mg', 'Clonazepam'), ('ozenpic', 'Ozempic')]:
+            t_, r, ops = busca(termo)
+            check(f'"{termo}" sugere {certo} sem escolher sozinho', ops[:1] == [certo] and 'Você quis dizer' in r and pg.locator('#res .receita').count() == 0, str(ops))
+        check('sugestão avisa sobre nomes parecidos', 'Nomes parecidos podem ser medicamentos diferentes' in r)
+        pg.fill('#q', 'diazepan'); pg.keyboard.press('Enter'); pg.locator('#res .quis button').first.click(); pg.wait_for_timeout(80)
+        check('clicar na sugestão abre o Diazepam', 'Lista B1' in pg.locator('#res').inner_text())
+        # Sem resultado: nunca afirmar que não é controlado, nem chutar um controlado
+        for termo in ['dipirona', 'losartana 50 mg', 'metformina 850 mg', 'omeprazol 20mg', 'ibuprofeno 600 mg', 'prednisona', 'clonidina', 'cloreto de sódio 0,9%', 'bicarbonato de sódio', 'ácido fólico 5 mg', 'vitamina c', '2 mg']:
+            t_, r, ops = busca(termo)
+            check(f'"{termo}": não encontrado, sem afirmar que não é controlado', 'Não encontramos' in t_ and not ops and 'Isso não significa que o medicamento não seja controlado' in r and 'tarja' in r and 'grafia' in r and 'venda livre' not in r and 'não aparece nas listas' not in r, t_ + str(ops))
+        for termo in ['paracetamol 750 mg', 'cafeína', 'loratadina 10 mg']:
+            t_, r, ops = busca(termo)
+            check(f'"{termo}": só mostra as associações, sem escolher', 'associações controladas' in t_ and ops and pg.locator('#res .receita').count() == 0, t_)
+        # Retenção fora da Portaria 344/98 (RDC 471/2021 com a RDC 973/2025; IN 360/2025)
+        for termo in ['ozempic', 'Ozempic 1 mg caneta', 'wegovy', 'mounjaro 5 mg', 'saxenda', 'trulicity', 'semaglutida', 'tirzepatida', 'liraglutida', 'dulaglutida', 'lixisenatida']:
+            t_, r, _ = busca(termo)
+            check(f'{termo}: 2 vias, retenção, 90 dias e norma', '2 vias' in r and '90 dias a partir da emissão' in r and 'RDC nº 973/2025' in r and 'IN nº 360/2025, art. 2º' in r and 'fora das listas da Portaria 344/98' in r and 'venda livre' not in r)
+        for termo in ['amoxicilina 500 mg', 'ciprofloxacino', 'ceftazidima', 'azitromicina']:
+            t_, r, _ = busca(termo)
+            check(f'{termo}: antimicrobiano com retenção e 10 dias', '10 dias a partir da emissão' in r and '2 vias' in r and '90 dias a partir da emissão' not in r)
+        pg.goto(base + '#r=Ozempic'); pg.reload(); pg.wait_for_timeout(200)
+        check('link direto para Ozempic', '90 dias' in pg.locator('#res').inner_text())
         pg.fill('#q', 'zolp'); pg.wait_for_timeout(100); pg.keyboard.press('ArrowDown'); pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
         check('navegação por teclado nas sugestões', pg.locator('#res').is_visible())
         pg.click('#btCitar'); pg.wait_for_timeout(200)
@@ -203,6 +237,8 @@ def main():
         m = b.new_page(viewport={'width': 375, 'height': 800}); m.route(re.compile(r'gc\.zgo\.at|goatcounter\.com'), lambda r: r.fulfill(status=200, content_type='text/javascript', body='')); m.goto(base + '#s=Tramadol'); m.wait_for_timeout(200)
         check('sem rolagem horizontal no celular', m.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         m.close()
+        comum.identidade(pathlib.Path(__file__).resolve().parent.parent, check)
+        comum.toque(b, base, ['', '#s=Tramadol', '#r=Ozempic', '#treino', 'receituarios/', 'medicamentos/', 'receita-eletronica-sncr/', 'privacidade/', 'termos/'], check)
         check('sem erros no console', not errors, '; '.join(errors[:3]))
         b.close()
     srv.shutdown()

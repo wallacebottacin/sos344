@@ -37,7 +37,7 @@ h3{font-size:1.1rem;margin:6px 0}
 .sug li{padding:9px 10px;border-radius:10px;cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .sug li.on,.sug li:hover{background:#eef8fb}
 .chip{display:inline-block;font:700 .72rem var(--sans);border-radius:6px;padding:2px 7px;min-width:2.4em;text-align:center}
-.l-A{background:#fffe7c;color:#5b5200}.l-B{background:#c2e8f9;color:#0b4a66}.l-C{background:#fff;border:1px solid #c9ccd1;color:#303030}.l-D{background:#e8e2d6;color:#4d4433}.l-E,.l-F{background:#303030;color:#fff}
+.l-A{background:#fffe7c;color:#5b5200}.l-B{background:#c2e8f9;color:#0b4a66}.l-C{background:#fff;border:1px solid #c9ccd1;color:#303030}.l-D{background:#e8e2d6;color:#4d4433}.l-E,.l-F{background:#303030;color:#fff}.l-R{background:#d9f3ea;color:#0b5240}
 .btn{font:600 .95rem var(--sans);border:0;background:var(--info);color:#fff;border-radius:999px;padding:10px 20px;cursor:pointer;min-height:44px}
 .btn:hover{background:var(--info-d)}
 .btn.small{font-size:.85rem;padding:6px 14px;min-height:34px;background:#fff;color:var(--info-d);border:1px solid #bfe6ee}
@@ -202,3 +202,11 @@ body.modo-treino .hero,body.modo-treino #res,body.modo-treino .sec{display:none!
 html{scroll-padding-top:84px}
 .res,.sec{scroll-margin-top:84px}
 h1:focus,h2:focus,h3:focus,[tabindex="-1"]:focus{outline:none}
+
+/* Você quis dizer */
+.quis{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.quis .btn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;width:100%;text-align:left;min-height:44px;border-radius:12px;color:var(--ink)}
+
+/* Área de toque de pelo menos 24 px */
+.hd nav a,.ref a,.sec a,.base a,.aviso a,.muted a,.ajuda a{padding-block:4px}
+.nav-lc{min-height:26px}

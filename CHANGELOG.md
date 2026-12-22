@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## [2.3.0] · 2026-12-21
+- Correção grave: a busca procurava a frase inteira, e quem digitava dose, forma ou um erro pequeno ("clonazepam 2 mg", "tramal 50", "diazepan") recebia a informação falsa de que o medicamento não era controlado. Agora a busca ignora dose, unidade e forma farmacêutica e aceita as palavras em qualquer ordem.
+- Erro de grafia vira sugestão ("Você quis dizer Diazepam?"), nunca escolha automática, com aviso sobre nomes parecidos.
+- Sem resultado, o SOS344 não afirma mais que o produto não é controlado: orienta a conferir a grafia, a tarja e a rotulagem. A mesma regra vale para o código de barras não encontrado.
+- Nome que só aparece em associações ("paracetamol", "loratadina") mostra as associações controladas e não abre nenhuma sozinho.
+- Agonistas de GLP-1 (Ozempic, Wegovy, Mounjaro, Saxenda e outras marcas registradas): receita em 2 vias, retenção e validade de 90 dias (RDC nº 471/2021 com a redação da RDC nº 973/2025; IN nº 360/2025). Antimicrobianos: 2 vias, retenção e 10 dias.
+- Dados estruturados com a mesma identidade do autor usada em wallacebottacin.com.br e labcoral.org.
+- Botões e links com pelo menos 24 px de altura no celular.
+
 ## [2.2.1] · 2026-12-21
 - Correção: sem internet, a página inicial podia ser trocada pela última página de leitura visitada.
 

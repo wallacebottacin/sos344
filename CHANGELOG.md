@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## [2.2.1] · 2026-12-21
+- Correção: sem internet, a página inicial podia ser trocada pela última página de leitura visitada.
+
 ## [2.2.0] · 2026-12-21
 - Correção: benzidamina em pastilha, spray, colutório, gel, pasta de dentes, pó e solução ginecológica aparece como fora do controle especial (Lista C1, adendo 7).
 - Correção: isotretinoína em "cápsula gelatinosa mole" era lida como gel e saía como receita sem retenção; agora exige a Notificação de Receita Especial.

@@ -50,7 +50,7 @@
   var SOM = { passo: function () { tom([880], 0.07); vibra(12); }, certo: function () { tom([660, 880], 0.1); vibra(30); }, errado: function () { tom([300, 220], 0.14); vibra([60, 40, 60]); }, vitoria: function () { tom([523, 659, 784, 1047], 0.11); vibra([40, 30, 40, 30, 120]); } };
 
   /* Placar no cabeçalho */
-  var hud = el('button', 'hud'); hud.type = 'button'; hud.id = 'hud'; hud.setAttribute('aria-label', 'Abrir o modo treino');
+  var hud = el('button', 'hud'); hud.type = 'button'; hud.id = 'hud'; hud.title = 'Abrir o modo treino';
   var hudPts = el('strong'), hudNv = el('span'); hud.appendChild(el('span', 'hud-i', '⭐')); hud.appendChild(hudPts); hud.appendChild(hudNv);
   var nav = document.querySelector('.hd nav'); nav.parentNode.insertBefore(hud, nav);
   hud.addEventListener('click', function () { abrirTreino(); });
@@ -81,7 +81,7 @@
       var box = el('div', 'missao'), topo = el('div', 'missao-topo');
       topo.appendChild(el('strong', null, '🎯 Missão de dispensação'));
       var cont = el('span', 'missao-pts', '0 de ' + cbs.length + ' etapas'); topo.appendChild(cont); box.appendChild(topo);
-      var barra = el('div', 'barra'), enche = el('span'); barra.appendChild(enche); barra.setAttribute('role', 'progressbar'); barra.setAttribute('aria-valuemin', '0'); barra.setAttribute('aria-valuemax', String(cbs.length)); barra.setAttribute('aria-valuenow', '0'); box.appendChild(barra);
+      var barra = el('div', 'barra'), enche = el('span'); barra.appendChild(enche); barra.setAttribute('role', 'progressbar'); barra.setAttribute('aria-label', 'Itens conferidos na missão'); barra.setAttribute('aria-valuemin', '0'); barra.setAttribute('aria-valuemax', String(cbs.length)); barra.setAttribute('aria-valuenow', '0'); box.appendChild(barra);
       box.appendChild(el('p', 'muted', 'Confira cada item na prescrição real e marque. Cada etapa vale 5 pontos; a missão completa vale mais 25.'));
       var fim = el('div', 'missao-fim'); fim.hidden = true;
       var acoes = el('div', 'missao-acoes'), bloq = el('button', 'btn small perigo', 'Algo não confere'); bloq.type = 'button'; acoes.appendChild(bloq);
@@ -208,7 +208,7 @@
   var placar, area, conqBox;
   function montar() {
     sec.textContent = '';
-    var cab = el('div', 'tr-cab'); var h = el('h2', null, 'Modo treino'); h.id = 'trTit'; cab.appendChild(h);
+    var cab = el('div', 'tr-cab'); var h = el('h1', 'tr-h1', 'Modo treino'); h.id = 'trTit'; cab.appendChild(h);
     var sair = el('button', 'btn small', '← Voltar à busca'); sair.type = 'button'; sair.addEventListener('click', fecharTreino); cab.appendChild(sair); sec.appendChild(cab);
     sec.appendChild(el('p', 'muted', 'Prescrições fictícias. Diga qual receituário o medicamento exige e se a dispensação pode ser feita. Acertos em sequência valem bônus. O progresso fica só neste aparelho.'));
     placar = el('div', 'placar'); sec.appendChild(placar);

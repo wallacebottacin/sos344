@@ -56,10 +56,12 @@ Coluna "Situação": **conferida** (lida no texto oficial vigente) ou **a valida
 | B1, 9 | perampanel | Receita de Controle Especial | sempre |
 | B1, 16 | carisoprodol | Prescrição sem retenção | sempre |
 | C1, 2 | loperamida | Prescrição sem retenção | sempre |
+| C1, 5 | tetracaína | Prescrição sem retenção | colutórios e soluções para otite externa |
+| C1, 7 | benzidamina | Fora do controle especial | pastilha, spray, colutório, gel, pasta de dentes, pó para preparação extemporânea e solução ginecológica |
 | C2, 2 | retinoides de uso tópico | Prescrição sem retenção | forma (creme, gel, pomada, loção, tópico) |
 | C5, 2 | anabolizantes de uso tópico | Prescrição sem retenção | forma |
 
-Avisos exibidos sem mudar o receituário: cetamina e escetamina só em estabelecimento de saúde (B1, 14 e 15); misoprostol só em hospital cadastrado (C1, 4); tetracaína conforme o uso (C1, 5); benzidamina em formas excluídas (C1, 7); prometazina excluída (C1, 10); canabidiol sintético na C1 (C1, 13); proibição de formas líquidas pediátricas de ópio, difenoxilato e loperamida (A1, 4; C1, 3).
+Avisos exibidos sem mudar o receituário: cetamina e escetamina só em estabelecimento de saúde (B1, 14 e 15); misoprostol só em hospital cadastrado (C1, 4); tetracaína de uso odontológico (C1, 5); prometazina excluída (C1, 10); canabidiol sintético na C1 (C1, 13); proibição de formas líquidas pediátricas de ópio, difenoxilato e loperamida (A1, 4; C1, 3).
 
 Quando a apresentação não é conhecida (busca pelo nome da substância), o sistema mostra as duas possibilidades e pede a leitura do código de barras ou a conferência da rotulagem. Se a dose estiver acima do limite, vale o receituário da lista.
 

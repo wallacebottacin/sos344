@@ -26,6 +26,20 @@ def check(name, cond, info=''):
     print(('  OK  ' if cond else 'FALHOU') + f'  {name}' + (f'  [{info}]' if info and not cond else ''))
 
 
+# Páginas de leitura: existem, estão no sitemap, são legíveis sem JavaScript e seguem os dados do aplicativo
+def _paginas_de_leitura():
+    import pathlib, re as _re
+    raiz = pathlib.Path(__file__).resolve().parent.parent; mapa = (raiz / 'sitemap.xml').read_text(encoding='utf-8')
+    fluxo = next((raiz / '.github/workflows').glob('*.yml')).read_text(encoding='utf-8')
+    for slug in ['receituarios', 'medicamentos', 'receita-eletronica-sncr']:
+        h = (raiz / slug / 'index.html').read_text(encoding='utf-8')
+        texto = _re.sub(r'<[^>]+>', ' ', h[h.index('<main'):h.index('</main>')])
+        check('página ' + slug + ': no sitemap, publicada e com texto no HTML', f'/{slug}/</loc>' in mapa and slug.split('/')[0] in fluxo and len(texto.split()) > 300 and h.count('<h1') == 1)
+    ini = (raiz / 'index.html').read_text(encoding='utf-8')
+    check('resumo do produto na página inicial', 'id="em-resumo"' in ini and 'Quanto custa' in ini)
+
+_paginas_de_leitura()
+
 def ler(p):
     return open(os.path.join(ROOT, p), encoding='utf-8').read()
 
@@ -128,10 +142,13 @@ def main():
             oxiLib: sig('oxicodona', '10 MG COM'), bup: sig('buprenorfina', '10 MCG/H ADES TRANSD'), fenob: sig('fenobarbital', '100 MG COM'),
             lop: sig('loperamida', '2 MG COM'), cari: sig('carisoprodol', '125 MG COM'), peram: sig('perampanel', '4 MG COM REV'),
             isoGel: sig('isotretinoina', '0,5 MG/G GEL CT BG AL X 30 G'), isoCap: sig('isotretinoina', '20 MG CAP MOLE'),
-            tali: E(s('talidomida'), null, null).reg.sigla, lena: E(s('lenalidomida'), null, null).reg.sigla, nalb: sig('nalbufina', '10 MG/ML SOL INJ CX AMP X 1ML')
+            tali: E(s('talidomida'), null, null).reg.sigla, lena: E(s('lenalidomida'), null, null).reg.sigla, nalb: sig('nalbufina', '10 MG/ML SOL INJ CX AMP X 1ML'),
+            isoCapGel: sig('isotretinoina', '10 MG CAP GEL MOLE CT BL AL/AL X 30'), benzPas: sig('benzidamina', '3 MG PAS CT STR X 12'), benzCom: sig('benzidamina', '50 MG DRG CT BL X 20'),
+            tetOto: sig('tetracaina', '10MG/ML SOL OTO CT FR X 10 ML'), tetOft: sig('tetracaina', '10 MG/ML SOL OFT CT FR X 10 ML'), tramPar: sig('tramadol', '(37,5 + 325,0) MG COM REV', 'paracetamol'), codSol: sig('codeina', '3 MG/ML SOL OR CT FR VD AMB X 120 ML + SER DOS')
           }; }''')
         esp = {'tram50': 'RCE', 'tram200': 'NRA', 'tramInj': 'RCE', 'cod': 'RCE', 'oxi20': 'RCE', 'oxi80': 'NRA', 'oxiLib': 'NRA', 'bup': 'RCE', 'fenob': 'RCE',
-               'lop': 'RS', 'cari': 'RS', 'peram': 'RCE', 'isoGel': 'RS', 'isoCap': 'NRE', 'tali': 'NRT', 'lena': 'NRC3', 'nalb': 'RCE'}
+               'lop': 'RS', 'cari': 'RS', 'peram': 'RCE', 'isoGel': 'RS', 'isoCap': 'NRE', 'tali': 'NRT', 'lena': 'NRC3', 'nalb': 'RCE',
+               'isoCapGel': 'NRE', 'benzPas': 'FORA', 'benzCom': 'RCE', 'tetOto': 'RS', 'tetOft': 'RCE', 'tramPar': 'RCE', 'codSol': 'RCE'}
         for k, v in esp.items():
             check(f'enquadramento {k} = {v}', casos.get(k) == v, str(casos.get(k)))
         pg.goto(base + '#p=Mevatyl'); pg.reload(); pg.wait_for_timeout(300)

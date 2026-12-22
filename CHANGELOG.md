@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## [2.2.0] · 2026-12-21
+- Correção: benzidamina em pastilha, spray, colutório, gel, pasta de dentes, pó e solução ginecológica aparece como fora do controle especial (Lista C1, adendo 7).
+- Correção: isotretinoína em "cápsula gelatinosa mole" era lida como gel e saía como receita sem retenção; agora exige a Notificação de Receita Especial.
+- Correção: tetracaína de uso otorrinolaringológico em receita sem retenção (Lista C1, adendo 5); codeína em solução oral avaliada pela concentração (Lista A2, adendo 2).
+- Leitura de doses de associações escritas como "(37,5 + 325) MG": 73 apresentações de tramadol e 27 de codeína deixaram de aparecer como "depende da apresentação".
+- Quando o receituário depende da apresentação, os dois documentos aparecem lado a lado, com a condição de cada um.
+- Novas páginas de leitura: tipos de receita por lista, medicamentos controlados de A a Z e receita eletrônica com o SNCR (prazo de 3/3/2027, RDC nº 1.046/2026).
+- Resumo do produto na página inicial, tabela das listas em HTML, contraste, navegação por teclado e leitores de tela.
+
 ## [2.1.1] · 2026-12-21
 - Estatísticas de uso agregadas e anônimas com o GoatCounter (sem cookies, sem identificar pessoas), para medir o alcance do projeto. Política de privacidade atualizada com o que é contado e a base legal.
 

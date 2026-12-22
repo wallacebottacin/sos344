@@ -81,24 +81,31 @@
   /* Enquadramento pelos adendos: a apresentação (dose e forma) pode mudar o receituário. */
   var COMPANHEIROS = /paracetamol|acido acetilsalicilico|diclofenaco|ibuprofeno|dipirona|cafeina|carisoprodol|naproxeno|cetoprofeno/;
   function dosesMg(apres) {
-    var a = (apres || '').toUpperCase().replace(/,/g, '.'), v = [], m, re = /(\d+(?:\.\d+)?)\s*(MG|MCG|G)\b(\s*\/\s*(ML|G|H|DOSE|GOTA)\b)?/g, porVol = false;
+    var a = (apres || '').toUpperCase().replace(/,/g, '.');
+    /* "(37.5 + 325) MG" vira "37.5 MG + 325 MG" */
+    a = a.replace(/\(([\d.\s+]+)\)\s*(MG|MCG|G)\b/g, function (_, ns, u) { return ns.split('+').map(function (n) { return n.trim() + ' ' + u; }).join(' + '); });
+    var v = [], m, re = /(\d+(?:\.\d+)?)\s*(MG|MCG|G)\b(\s*\/\s*(ML|G|H|DOSE|GOTA)\b)?/g, porVol = false;
     while ((m = re.exec(a))) { var x = parseFloat(m[1]); if (m[2] === 'MCG') x /= 1000; if (m[2] === 'G') x *= 1000; if (m[3]) porVol = true; v.push(x); }
-    var vol = /\/\s*ML\b/.test(a) && /\b(AMP|FA|SER|SERINGA)\b/.test(a) && /X\s*(\d+(?:\.\d+)?)\s*ML\b/.exec(a);
+    var vol = /\/\s*ML\b/.test(a) && /\b(AMP|FA|SER|SERINGA)\b/.test(a) && !/\b(OR|ORAL|GOT|SER DOS)\b/.test(a) && /X\s*(\d+(?:\.\d+)?)\s*ML\b/.exec(a);
     if (vol && !/%/.test(a)) { var ml = parseFloat(vol[1]); return { v: v.map(function (x) { return x * ml; }), porVol: false, ampola: true }; }
     return { v: v, porVol: porVol || /%/.test(a) };
   }
   function enquadrar(s, prod, apres) {
     var base = RG.regra(s.l, s.k), out = { reg: base, ad: null, estado: 'base', motivo: '' };
-    var cands = RG.adendos.filter(function (a) { return a.l === s.l && (a.s[0] === '*' || a.s.some(function (k) { return s.k.indexOf(k) >= 0; })); });
+    var cands = RG.adendos.filter(function (a) { return a.l === s.l && !(a.exceto || []).some(function (k) { return s.k.indexOf(k) >= 0; }) && (a.s[0] === '*' || a.s.some(function (k) { return s.k.indexOf(k) >= 0; })); });
     var temThc = prod && LS.subs.some(function (x, ix) { return prod.i.indexOf(ix) >= 0 && x.k.indexOf('thc') >= 0; });
     if (temThc && (s.k.indexOf('thc') >= 0 || s.k.indexOf('canabidiol') >= 0)) return { reg: RG.regra('A3'), ad: { l: 'A3', ad: '2' }, estado: 'aplica', motivo: 'Medicamento registrado na Anvisa com derivados de Cannabis (até 30 mg/mL de THC e 30 mg/mL de CBD): segue os controles da Lista A3, com Notificação de Receita "A" (Lista A3, adendo 2; Lista F2, adendo 6).' };
     for (var j = 0; j < cands.length; j++) {
       var a = cands[j], alvo = RG.porChave(a.vira), txt = 'Lista ' + a.l + ', adendo ' + a.ad + ': ' + a.cond + '.';
       if (a.sempre) return { reg: alvo, ad: a, estado: 'aplica', motivo: txt };
       if (a.manual || !apres) { out = { reg: base, alt: alvo, ad: a, estado: 'depende', motivo: txt }; continue; }
-      if (a.formas && !a.formas.test(apres)) continue;
+      /* 'CAP GEL' é cápsula gelatinosa (uso oral), não gel */
+      var forma = apres.replace(/\bC[AÁ]PS?(ULA)?S?\b[\sA-ZÀ-Ú]*/gi, 'CAP ');
+      if (a.formas && !a.formas.test(forma)) continue;
       if (!a.mg) return { reg: alvo, ad: a, estado: 'aplica', motivo: txt + ' Apresentação lida: ' + apres + '.' };
       var d = dosesMg(apres);
+      var pc = a.pct && /(\d+(?:[.,]\d+)?)\s*MG\s*\/\s*ML/i.exec(apres);
+      if (pc && d.porVol && parseFloat(pc[1].replace(',', '.')) / 10 <= a.pct) return { reg: alvo, ad: a, estado: 'aplica', motivo: txt + ' Apresentação lida: ' + apres + '. Em solução, vale o limite de concentração de 2,5%.' };
       if (!d.v.length || d.porVol) { out = { reg: base, alt: alvo, ad: a, estado: 'depende', motivo: txt + ' A apresentação lida (' + apres + ') é em concentração: confira a quantidade por unidade posológica.' }; continue; }
       var max = Math.max.apply(null, d.v), min = Math.min.apply(null, d.v);
       var companheiro = prod && COMPANHEIROS.test(norm(prod.s));
@@ -109,7 +116,7 @@
     return out;
   }
   window.SOS_ENQ = { enquadrar: enquadrar, dosesMg: dosesMg };
-  var PESO = { proibido: 9, NRA: 8, NRT: 7, NRC3: 7, NRB2: 6, NRB: 5, NRE: 5, RCE: 3, RS: 1 };
+  var PESO = { proibido: 9, NRA: 8, NRT: 7, NRC3: 7, NRB2: 6, NRB: 5, NRE: 5, RCE: 3, RS: 1, FORA: 0 };
   function peso(reg) { return reg.proibido ? 9 : (PESO[reg.sigla] || 0); }
   function linha(dl, rot, val) { if (!val) return; dl.appendChild(el('dt', null, rot)); dl.appendChild(el('dd', null, val)); }
   var ICONE_CAT = { 'Genérico': 'generico_icon', 'Novo': 'new_icon', 'Similar': 'similar_icon', 'Biológico': 'bio_icon', 'Específico': 'espe_icon' };
@@ -118,6 +125,15 @@
     var c = el('section', 'card'), st = el('div', 'stripe'); st.style.background = cor;
     if (icone) { var im = el('img'); im.src = 'assets/img/' + icone + '.png'; im.alt = ''; st.appendChild(im); }
     var b = el('div', 'card-body'); c.appendChild(st); c.appendChild(b); return { c: c, b: b };
+  }
+
+  function blocoReceita(bloco, reg, rot) {
+    var rc = el('div', 'receita'), sw = el('span', 'swatch'); sw.style.background = reg.cor; rc.appendChild(sw);
+    var rt = el('div'); rt.appendChild(el('p', 'kicker', rot));
+    rt.appendChild(el('h3', null, reg.tipo)); rt.appendChild(el('p', 'muted', (reg.sigla === 'FORA' ? '' : 'Cor: ') + reg.corNome + (reg.retem ? ' · retida na farmácia' : ''))); rc.appendChild(rt); bloco.appendChild(rc);
+    var dl = el('dl', 'regras');
+    linha(dl, 'Validade', reg.validade); linha(dl, 'Onde vale', reg.abrangencia); linha(dl, 'Quantidade máxima', reg.quantidade); linha(dl, 'Substâncias por receita', reg.substancias);
+    bloco.appendChild(dl);
   }
 
   function mostrarSubst(ids, prod, apres) {
@@ -144,19 +160,16 @@
       if (reg.proibido) {
         var pb = el('div', 'proibido'); pb.appendChild(el('strong', null, reg.tipo)); pb.appendChild(el('p', null, reg.proibido)); bloco.appendChild(pb);
       } else {
-        var rc = el('div', 'receita'), sw = el('span', 'swatch'); sw.style.background = reg.cor; rc.appendChild(sw);
-        var rt = el('div'); rt.appendChild(el('p', 'kicker', (reg.retem ? 'Receituário exigido · retido na farmácia' : 'Receituário exigido') + (enq.estado === 'aplica' ? ' · por adendo' : '')));
-        rt.appendChild(el('h3', null, reg.tipo)); rt.appendChild(el('p', 'muted', 'Cor: ' + reg.corNome)); rc.appendChild(rt); bloco.appendChild(rc);
-        var dl = el('dl', 'regras');
-        linha(dl, 'Validade', reg.validade); linha(dl, 'Onde vale', reg.abrangencia); linha(dl, 'Quantidade máxima', reg.quantidade); linha(dl, 'Substâncias por receita', reg.substancias);
-        bloco.appendChild(dl);
+        var dep = enq.estado === 'depende' && enq.alt;
+        if (dep) blocoReceita(bloco, enq.alt, 'Quando se enquadra: ' + (enq.ad.cond || ''));
+        blocoReceita(bloco, reg, dep ? 'Fora dessa condição' : (reg.retem ? 'Receituário exigido · retido na farmácia' : 'Receituário exigido') + (enq.estado === 'aplica' ? ' · por adendo' : ''));
         (reg.extras || []).forEach(function (t) { bloco.appendChild(el('p', 'extra', t)); });
       }
       if (enq.estado === 'aplica' || enq.estado === 'acima') { var ea = el('div', 'enq ' + enq.estado); ea.appendChild(el('strong', null, enq.estado === 'aplica' ? 'Enquadramento pela apresentação' : 'Fora do adendo')); ea.appendChild(el('p', null, enq.motivo)); bloco.insertBefore(ea, bloco.querySelector('.receita')); }
       if (enq.estado === 'depende') {
         var ed = el('div', 'alerta'); ed.appendChild(el('strong', null, 'O receituário depende da apresentação'));
         ed.appendChild(el('p', null, enq.motivo));
-        ed.appendChild(el('p', null, 'Dentro dessa condição: ' + enq.alt.tipo + '. Fora dela: ' + reg.tipo + ' (o que está acima). Leia o código de barras ou confira a rotulagem: o medicamento enquadrado no adendo traz "venda sob prescrição médica - só pode ser vendido com retenção da receita".'));
+ed.appendChild(el('p', null, 'Confira a dose e a forma na embalagem ou leia o código de barras. ' + (enq.alt.retem ? 'O medicamento enquadrado no adendo traz na rotulagem "venda sob prescrição médica - só pode ser vendido com retenção da receita".' : '')));
         bloco.insertBefore(ed, bloco.querySelector('.receita'));
       }
       avisos.forEach(function (v) { bloco.appendChild(el('p', 'extra aviso', v.t)); });
@@ -249,20 +262,7 @@
   dlg.addEventListener('close', pararCamera);
   $('scForm').addEventListener('submit', function (e) { e.preventDefault(); var v = $('scEan').value.replace(/\D/g, ''); if (v.length < 8) { $('scStatus').textContent = 'O código tem 8 ou 13 números.'; return; } fecharScanner(); buscarEan(v); });
 
-  /* Tabela das listas */
-  (function () {
-    var t = el('table', 'tab'); var th = el('thead'); var tr = el('tr');
-    ['Lista', 'Conteúdo', 'Receituário', 'Substâncias'].forEach(function (c) { tr.appendChild(el('th', null, c)); }); th.appendChild(tr); t.appendChild(th);
-    var tb = el('tbody'), cont = {};
-    LS.subs.forEach(function (s) { cont[s.l] = (cont[s.l] || 0) + 1; });
-    Object.keys(LS.listas).forEach(function (l) {
-      var rg = RG.regra(l, []), row = el('tr');
-      var c = el('td'); c.appendChild(el('span', 'chip l-' + l.charAt(0), l)); row.appendChild(c);
-      row.appendChild(el('td', null, RG.nomes[l] || '')); row.appendChild(el('td', null, rg.tipo)); row.appendChild(el('td', 'num', String(cont[l] || 0)));
-      tb.appendChild(row);
-    });
-    t.appendChild(tb); $('tabListas').appendChild(t);
-  })();
+  /* A tabela das listas já vem pronta no HTML (tools/conteudo.py), para ser lida também sem JavaScript. */
 
   /* Copiar referência */
   $('btCitar').addEventListener('click', function () {

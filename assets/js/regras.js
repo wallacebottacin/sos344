@@ -1,5 +1,5 @@
 /* SOS344 · regras de prescrição e dispensação por lista da Portaria SVS/MS nº 344/1998.
- * Conferidas em 20/12/2026 no texto consolidado do Anvisalegis (dados/normas/) e nas normas citadas.
+ * Conferidas em 21/12/2026 no texto consolidado do Anvisalegis (dados/normas/) e nas normas citadas.
  * Cada regra traz a fonte (artigo). A matriz completa está em docs/matriz-de-regras.md.
  */
 window.SOS_REGRAS = (function () {
@@ -8,7 +8,7 @@ window.SOS_REGRAS = (function () {
   var EMERG_NOTIF = 'Emergência: a receita em papel não oficial pode ser aviada se trouxer diagnóstico ou CID, justificativa do caráter emergencial, data, inscrição no conselho e assinatura identificada; a farmácia anota o comprador e apresenta à autoridade sanitária em até 72 horas para visto. Não se aplica a notificações eletrônicas (art. 36, §§ 2º e 4º).';
   var ELETR_NOTIF = 'Notificação eletrônica: dispensa a receita que acompanha a notificação; a farmácia confere a assinatura eletrônica qualificada no validador do ITI, confere a numeração no SNCR e registra o uso no SNCR, que substitui as anotações no verso. Uso único (RDC nº 1.000/2025, arts. 8º, 9º, 13 e 15).';
   var CK_NOTIF = [
-    'Notificação no modelo vigente, ou em modelo impresso até 12/02/2026 (RDC nº 1.000/2025)',
+    'Em papel: modelo vigente, ou modelo oficial anterior impresso enquanto ele valia (RDC nº 1.000/2025)',
     'Em papel: acompanhada da receita, que é devolvida carimbada ao paciente (art. 35, caput e § 5º)',
     'Eletrônica: assinatura qualificada validada no ITI e numeração conferida no SNCR',
     'Dentro do prazo de validade, contado da data de emissão',
@@ -109,6 +109,12 @@ window.SOS_REGRAS = (function () {
       extras: ['Venda sob prescrição médica, sem retenção da receita, por força de adendo da lista.'],
       base: 'Portaria SVS/MS nº 344/1998, adendos da lista', check: ['Receita válida, com paciente e prescritor identificados', 'Orientação de uso']
     },
+    FORA: {
+      tipo: 'Fora do controle especial', cor: '#ffffff', corNome: 'não exige receituário da Portaria 344/98', retem: false, sigla: 'FORA',
+      validade: 'Não se aplica', abrangencia: 'Todo o território nacional.', quantidade: 'Sem limite da Portaria 344.', substancias: '',
+      extras: ['O medicamento fica fora das exigências da Portaria 344/98 por força de adendo da lista. Siga a tarja e a rotulagem do produto (venda livre ou sob prescrição).'],
+      base: 'Portaria SVS/MS nº 344/1998, adendos da lista', check: ['Forma farmacêutica conferida na embalagem', 'Orientação de uso']
+    },
     D1: {
       tipo: 'Receita médica sem retenção', cor: '#ffffff', corNome: 'comum', retem: false, sigla: 'RS',
       validade: 'Sem prazo especial da Portaria 344', abrangencia: 'Todo o território nacional.',
@@ -128,17 +134,19 @@ window.SOS_REGRAS = (function () {
     { l: 'A1', ad: '3', s: ['opio'], vira: 'RCE_ADENDO', cond: 'preparações de ópio com até 5 mg de morfina anidra por mL (até 50 mg de ópio)', manual: true },
     { l: 'A1', ad: '5', s: ['oxicodona'], mg: 40, formas: /lib(era[cç][aã]o)?\s*(prol|contr|ret)|\bLP\b|\bLC\b|\bCOM\b.*\bLIB\b/i, vira: 'RCE_ADENDO', cond: 'comprimidos de liberação controlada com até 40 mg por unidade' },
     { l: 'A1', ad: '8', s: ['buprenorfina'], formas: /ades(ivo)?\s*transd|transd[eé]rm|\bADES\b/i, vira: 'RCE_ADENDO', cond: 'adesivo transdérmico em matriz polimérica (sem reservatório)' },
-    { l: 'A2', ad: '2', s: ['acetildiidrocodeina', 'codeina', 'diidrocodeina', 'etilmorfina', 'folcodina', 'nicodicodina', 'norcodeina'], mg: 100, vira: 'RCE_ADENDO', cond: 'até 100 mg do entorpecente por unidade posológica (e até 2,5% nas formas indivisíveis)' },
+    { l: 'A2', ad: '2', s: ['acetildiidrocodeina', 'codeina', 'diidrocodeina', 'etilmorfina', 'folcodina', 'nicodicodina', 'norcodeina'], mg: 100, pct: 2.5, vira: 'RCE_ADENDO', cond: 'até 100 mg do entorpecente por unidade posológica (e até 2,5% nas formas indivisíveis)' },
     { l: 'A2', ad: '3', s: ['tramadol'], mg: 100, vira: 'RCE_ADENDO', cond: 'até 100 mg de tramadol por unidade posológica' },
-    { l: 'A2', ad: '4', s: ['dextropropoxifeno'], mg: 100, vira: 'RCE_ADENDO', cond: 'até 100 mg por unidade posológica (e até 2,5% nas formas indivisíveis)' },
+    { l: 'A2', ad: '4', s: ['dextropropoxifeno'], mg: 100, pct: 2.5, vira: 'RCE_ADENDO', cond: 'até 100 mg por unidade posológica (e até 2,5% nas formas indivisíveis)' },
     { l: 'A2', ad: '5', s: ['nalbufina'], mg: 10, vira: 'RCE_ADENDO', cond: 'até 10 mg de cloridrato de nalbufina por unidade posológica' },
     { l: 'A2', ad: '6', s: ['propiram'], mg: 100, vira: 'RCE_ADENDO', cond: 'até 100 mg de propiram por unidade posológica, com pelo menos igual quantidade de metilcelulose' },
     { l: 'B1', ad: '2', s: ['fenobarbital', 'metilfenobarbital', 'barbital', 'barbexaclona'], vira: 'RCE_ADENDO', cond: 'todos os medicamentos com essas substâncias', sempre: true },
     { l: 'B1', ad: '9', s: ['perampanel'], vira: 'RCE_ADENDO', cond: 'todos os medicamentos com perampanel', sempre: true },
     { l: 'B1', ad: '16', s: ['carisoprodol'], vira: 'SEM_RETENCAO', cond: 'todos os medicamentos com carisoprodol', sempre: true },
     { l: 'C1', ad: '2', s: ['loperamida'], vira: 'SEM_RETENCAO', cond: 'todos os medicamentos com loperamida', sempre: true },
+    { l: 'C1', ad: '7', s: ['benzidamina'], formas: /\b(PAS|PASTILHA|DROPS?|COLUT|SPR|SPRAY|PO|P[OÓ]|GIN|VAG|GEL|DENT)\b/i, vira: 'FORA', cond: 'pastilha, spray, colutório, gel, pasta de dentes, pó para preparação extemporânea e solução ginecológica' },
+    { l: 'C1', ad: '5', s: ['tetracaina'], formas: /\b(OTO|OTOL|COLUT)\b/i, vira: 'SEM_RETENCAO', cond: 'colutórios e soluções para otite externa (uso otorrinolaringológico)' },
     { l: 'C2', ad: '2', s: ['*'], formas: /\b(CREM|GEL|POM|LOC|SOL TOP|USO TOP|DERM|TOP)\b/i, vira: 'SEM_RETENCAO', cond: 'medicamentos de uso tópico' },
-    { l: 'C5', ad: '2', s: ['*'], formas: /\b(CREM|GEL|POM|LOC|DERM|TOP)\b/i, vira: 'SEM_RETENCAO', cond: 'medicamentos de uso tópico' }
+    { l: 'C5', ad: '2', s: ['*'], exceto: ['somatropina', 'somapacitana', 'somatrogona', 'nandrolona'], formas: /\b(CREM|GEL|POM|LOC|DERM|TOP)\b/i, vira: 'SEM_RETENCAO', cond: 'medicamentos de uso tópico' }
   ];
   var AVISOS = [
     { l: 'B1', ad: '14', s: ['cetamina', 'escetamina'], t: 'Dispensação e uso permitidos somente em estabelecimentos de saúde (Lista B1, adendo 14).' },
@@ -168,6 +176,6 @@ window.SOS_REGRAS = (function () {
       D2: 'Insumos químicos', E: 'Plantas e fungos proscritos', F1: 'Entorpecentes de uso proscrito', F2: 'Psicotrópicos de uso proscrito',
       F3: 'Precursores de uso proscrito', F4: 'Outras substâncias de uso proscrito'
     },
-    revisao: '20 de dezembro de 2026'
+    revisao: '21 de dezembro de 2026'
   };
 })();

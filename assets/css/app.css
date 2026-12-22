@@ -3,8 +3,8 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:optional;src:url(../fonts/inter-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:optional;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:optional;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2')}
-:root{--bg:#f7f7f7;--card:#fff;--ink:#303030;--muted:#6f747a;--faint:#a3a8ac;--bd:#e6e7ea;
---red:#ea4335;--yellow:#fbbc05;--green:#34a853;--blue:#4285f4;--info:#0aa2c0;--info-d:#08839b;--ok:#66bb6a;
+:root{--bg:#f7f7f7;--card:#fff;--ink:#303030;--muted:#5f656b;--faint:#686d72;--bd:#e6e7ea;
+--red:#ea4335;--yellow:#fbbc05;--green:#34a853;--blue:#4285f4;--info:#077a91;--info-d:#066577;--ok:#66bb6a;
 --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--shadow:0 1px 3px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.05)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
@@ -197,3 +197,8 @@ body.modo-treino .hero,body.modo-treino #res,body.modo-treino .sec{display:none!
 .tr-cfg{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.hd,.hero,.sec,.ft,details.ads,details.prods,.missao,.missao-acoes,.toasts,.treino{display:none!important}}
+
+/* âncoras não ficam sob o cabeçalho fixo */
+html{scroll-padding-top:84px}
+.res,.sec{scroll-margin-top:84px}
+h1:focus,h2:focus,h3:focus,[tabindex="-1"]:focus{outline:none}

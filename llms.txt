@@ -2,6 +2,9 @@
 
 > Ferramenta web gratuita, em português, para consultar em que lista da Portaria SVS/MS nº 344/1998 está uma substância ou um medicamento registrado na Anvisa, qual receituário a dispensação exige (Notificação de Receita A, B, B2, Notificação Especial, Receita de Controle Especial), validade, abrangência, limites de quantidade, adendos aplicáveis e checklist de dispensação.
 
+- [Tipos de receita por lista](https://wallacebottacin.github.io/sos344/receituarios/): cor, validade, quantidade máxima e adendos.
+- [Medicamentos controlados de A a Z](https://wallacebottacin.github.io/sos344/medicamentos/): lista e receituário de cada substância registrada.
+- [Receita eletrônica e SNCR](https://wallacebottacin.github.io/sos344/receita-eletronica-sncr/): receita de controle especial eletrônica pode ser emitida sem número até 3/3/2027 (RDC nº 1.046/2026).
 - [Aplicação](https://wallacebottacin.github.io/sos344/): busca por substância ou nome comercial; links diretos no formato https://wallacebottacin.github.io/sos344/#s=Clonazepam.
 - [Código-fonte e dados](https://github.com/wallacebottacin/sos344): listas do Anexo I (atualização nº 102, RDC nº 1.036/2026), medicamentos registrados (dados abertos da Anvisa) e regras com base legal.
 

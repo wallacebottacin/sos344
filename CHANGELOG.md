@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## [2.3.1] · 2026-12-22
+- Link para o portfólio de programas no rodapé de todas as páginas.
+
 ## [2.3.0] · 2026-12-21
 - Correção grave: a busca procurava a frase inteira, e quem digitava dose, forma ou um erro pequeno ("clonazepam 2 mg", "tramal 50", "diazepan") recebia a informação falsa de que o medicamento não era controlado. Agora a busca ignora dose, unidade e forma farmacêutica e aceita as palavras em qualquer ordem.
 - Erro de grafia vira sugestão ("Você quis dizer Diazepam?"), nunca escolha automática, com aviso sobre nomes parecidos.
